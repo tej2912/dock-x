@@ -1,0 +1,14 @@
+t=   19.90s  [APPROACH     ] -> APPROACH (rel-nav locked, range 9.6 m)
+t=  328.90s  [GATE         ] -> GATE (2 m hold point)
+t=  348.90s  [FINAL        ] -> FINAL (GO: lateral 2.5 mm)
+t=  544.60s  [CONTACT      ] -> CONTACT (thrusters inhibited, free drift to contact)
+t=  548.49s  [CONTACT      ] first contact: v_close=9.9 mm/s  lat=3.1 mm  ang=0.01 deg  lat_rate=0.1 mm/s  ang_rate=0.001 deg/s
+t=  549.31s  [SOFT_CAPTURE ] -> SOFT_CAPTURE (latches closed: lateral 0.3 mm, tilt 0.01 deg)
+t=  556.00s  [RETRACT      ] -> RETRACT (loads attenuated, dv=0.35 mm/s; retracting ring)
+t=  576.10s  [HARD_CAPTURE ] -> HARD_CAPTURE (structural hooks closed, interface sealed)
+t=  581.20s  [MATED        ] -> MATED (fuel coupling engaged)
+t=  586.30s  [MATED        ] coupling engaged, pressure-decay leak check passed; valves OPEN
+t=  646.40s  [MATED        ] transfer complete: 12.00 kg; valves CLOSED, coupling purge
+t=  651.50s  [MATED        ] coupling retracted
+t=  651.60s  [UNDOCK       ] -> UNDOCK (hooks + latches released, ring push-off)
+t=  944.20s  [DONE         ] -> DONE (chaser at 5 m)

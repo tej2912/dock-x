@@ -1,0 +1,8 @@
+Servicer.UTCGregorian      Servicer.TotalMass         Servicer.SvcPropTank.FuelMass   Servicer.SvcXferTank.FuelMass   Client.TotalMass           Client.ClientTank.FuelMass   Servicer.ElapsedDays       
+15 Mar 2027 04:30:00.000   185                        20                              15                              122                        2                            0                          
+Servicer.UTCGregorian      Servicer.TotalMass         Servicer.SvcPropTank.FuelMass   Servicer.SvcXferTank.FuelMass   Client.TotalMass           Client.ClientTank.FuelMass   Servicer.ElapsedDays       
+15 Mar 2027 13:26:07.139   183.0202332                18.02023324                     15                              122                        2                            0.3723048469               
+Servicer.UTCGregorian      Servicer.TotalMass         Servicer.SvcPropTank.FuelMass   Servicer.SvcXferTank.FuelMass   Client.TotalMass           Client.ClientTank.FuelMass   Servicer.ElapsedDays       
+15 Mar 2027 14:26:07.139   171.0202332                18.02023324                     3                               134                        14                           0.4139715136               
+Servicer.UTCGregorian      Servicer.TotalMass         Servicer.SvcPropTank.FuelMass   Servicer.SvcXferTank.FuelMass   Client.TotalMass           Client.ClientTank.FuelMass   Servicer.ElapsedDays       
+16 Mar 2027 16:01:07.139   171.0162712                18.01627118                     3                               133.87588                  13.87587996                  1.479943736                

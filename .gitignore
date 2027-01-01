@@ -1,0 +1,75 @@
+# environments
+.python311/
+.venv-*/
+__pycache__/
+
+# solver results and caches (regenerate with fea/run_each.py)
+*.CWR
+*.log
+*.mjb
+fea/models/
+
+# detailed CAD, print files and CAD build scripts, kept locally
+~$*
+*.bak
+*.BAK
+/PRINT/
+/cad/*.py
+/cad/solidworks/
+/cad/SolidWorks_native/
+/cad/SolidWorks_proto/
+/cad/STEP/*
+!/cad/STEP/DockX_active.step
+!/cad/STEP/DockX_passive.step
+!/cad/STEP/DockX_mated.step
+/cad/out/*
+!/cad/out/stl/
+!/cad/out/dock200_summary.json
+/regenerate_all.py
+/design/*_backup.json
+
+# KiCad exports and list builders
+/electronics/*.py
+/electronics/DOCK200_Electronics_List.xlsx
+/electronics/DOCK200_Parts_Simple.xlsx
+/electronics/DOCK200_Sensors.xlsx
+/electronics/kicad/export/
+/electronics/kicad/.history/
+*.kicad_prl
+
+# archives of folders that are already here
+*.zip
+
+# FEA probing
+fea/_*.py
+fea/dump_*.py
+fea/probe_sim.py
+fea/*_dump.txt
+fea/faces_*.txt
+multiphysics/dbg_newton.py
+multiphysics/output_*.txt
+
+# GMAT machine-specific output
+gmat/output/log_*.txt
+gmat/output/api_startup_file.txt
+gmat/output/GMATSpiceKernelError.txt
+
+# generated models, repeat runs and large logs
+mujoco/*.xml
+mujoco/output/docking_*
+mujoco/output/idss/
+mujoco/output/spadex/
+mujoco/output/mission_seed*/
+mujoco/output/dock200/seed*/
+mujoco/output/dock200/*_g0.*
+mujoco/output/dock200/*_stageA.json
+mujoco/output/comparison/*/
+mujoco/output/**/docking_log.csv
+!mujoco/output/mission/docking_log.csv
+
+# report and its builders
+/report/
+
+# prototype docs live in dock-x-prototype
+/docs/DOCK200_Prototype.md
+/docs/DOCK200_Buy_List.md

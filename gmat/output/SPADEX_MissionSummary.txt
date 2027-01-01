@@ -1,0 +1,4 @@
+SDX01.UTCGregorian         SDX01.TotalMass            SDX01.SDX01Tank.FuelMass   SDX02.SDX02Tank.FuelMass   SDX01.ElapsedDays          
+31 Dec 2024 20:05:00.000   218.8977265                23.89772647                24.98980656                1.138194444                
+SDX01.UTCGregorian         SDX01.TotalMass            SDX01.SDX01Tank.FuelMass   SDX02.SDX02Tank.FuelMass   SDX01.ElapsedDays          
+01 Jan 2025 21:05:00.000   218.8926552                23.89265523                24.98980656                2.179861111                

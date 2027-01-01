@@ -1,0 +1,478 @@
+%==========================================================================
+%  BASELINE 1 : IDSS DOCKING  --  Crew-Dragon-class vehicle -> ISS IDA-2
+%--------------------------------------------------------------------------
+%  Reference mission for comparison with the Dock X mission
+%  (gmat/DOCK200_Mission.script).
+%  Docking interface: International Docking System Standard (IDSS),
+%  androgynous peripheral, soft + hard capture (contact dynamics in MuJoCo:
+%  mujoco/baseline_sim.py --system idss).
+%
+%  Phases
+%   1. Injection   : Falcon-9-class insertion, 210 km, i = 51.64 deg,
+%                    in the ISS plane, ISS ~25 deg ahead
+%   2. Phasing     : coast in the low orbit until the Hohmann lead angle
+%                    is reached (computed on board from the live state)
+%   3. Transfer    : 2-burn Hohmann to a co-elliptic orbit 2.5 km below ISS
+%                    + plane match at the ISS-plane crossing
+%   4. Co-elliptic : drift until ~8 km behind ISS
+%   5. Rendezvous  : targeted hops (Dragon-style profile)
+%                    A   : 400 m below, 1.5 km behind   (approach ellipsoid)
+%                    WP0 : 400 m below ISS on R-bar      (fly-through)
+%                    WP1 : 220 m ahead on +V-bar (hold)  (Node 2 fwd axis)
+%                    WP2 :  20 m ahead on +V-bar         -> MuJoCo hand-over
+%   6. Mated / undock bookkeeping
+%
+%  Frame ISSLVLH: X = R-bar, Y = V-bar, Z = H-bar.   Units: km, km/s, kg, s
+%  Values for orbits/masses are representative, not flight data.
+%  Check convergence after a run: search GmatLog.txt for "did NOT converge".
+%==========================================================================
+%---------- Spacecraft ----------------------------------------------------
+Create Spacecraft ISS;
+ISS.DateFormat        = UTCGregorian;
+ISS.Epoch             = '15 Mar 2027 12:00:00.000';
+ISS.CoordinateSystem  = EarthMJ2000Eq;
+ISS.DisplayStateType  = Keplerian;
+ISS.SMA               = 6796.637;       % ~418.5 km
+ISS.ECC               = 0.0005;
+ISS.INC               = 51.64;
+ISS.RAAN              = 120.0;
+ISS.AOP               = 90.0;
+ISS.TA                = 0.0;            % argument of latitude 90 deg
+ISS.DryMass           = 420000;
+ISS.Cd                = 2.2;
+ISS.Cr                = 1.3;
+ISS.DragArea          = 1500;
+ISS.SRPArea           = 2500;
+ISS.Id                = 'ISS';
+ISS.NAIFId            = -10030001;
+ISS.NAIFIdReferenceFrame = -9030001;
+
+Create Spacecraft Dragon;
+Dragon.DateFormat       = UTCGregorian;
+Dragon.Epoch            = '15 Mar 2027 12:00:00.000';
+Dragon.CoordinateSystem = EarthMJ2000Eq;
+Dragon.DisplayStateType = Keplerian;
+Dragon.SMA              = 6588.137;     % ~210 km insertion orbit
+Dragon.ECC              = 0.0008;
+Dragon.INC              = 51.64;
+Dragon.RAAN             = 120.0;        % in-plane launch
+Dragon.AOP              = 90.0;
+Dragon.TA               = 335.0;        % ISS 25 deg ahead
+Dragon.DryMass          = 9800;
+Dragon.Cd               = 2.2;
+Dragon.Cr               = 1.4;
+Dragon.DragArea         = 13;
+Dragon.SRPArea          = 13;
+Dragon.Id               = 'DRAGON';
+Dragon.NAIFId           = -10040001;
+Dragon.NAIFIdReferenceFrame = -9040001;
+Dragon.Tanks            = {DragonProp};
+
+Create ChemicalTank DragonProp;
+DragonProp.AllowNegativeFuelMass = false;
+DragonProp.FuelMass      = 2500;
+DragonProp.Pressure      = 1800;
+DragonProp.Temperature   = 20;
+DragonProp.RefTemperature = 20;
+DragonProp.Volume        = 3.0;
+DragonProp.FuelDensity   = 1200;
+DragonProp.PressureModel = PressureRegulated;
+
+%---------- Force model (LEO: drag + J2..J10 + 3rd body + SRP) -----------
+Create ForceModel LEOForces;
+LEOForces.CentralBody   = Earth;
+LEOForces.PrimaryBodies = {Earth};
+LEOForces.PointMasses   = {Sun, Luna};
+LEOForces.SRP           = On;
+LEOForces.RelativisticCorrection = Off;
+LEOForces.ErrorControl  = RSSStep;
+LEOForces.GravityField.Earth.Degree        = 10;
+LEOForces.GravityField.Earth.Order         = 10;
+LEOForces.GravityField.Earth.PotentialFile = 'JGM2.cof';
+LEOForces.GravityField.Earth.TideModel     = 'None';
+LEOForces.Drag.AtmosphereModel = JacchiaRoberts;
+LEOForces.Drag.F107      = 150;
+LEOForces.Drag.F107A     = 150;
+LEOForces.Drag.MagneticIndex = 3;
+LEOForces.SRP.Flux       = 1367;
+LEOForces.SRP.Nominal_Sun = 149597870.691;
+
+Create Propagator LEOProp;
+LEOProp.FM              = LEOForces;
+LEOProp.Type            = RungeKutta89;
+LEOProp.InitialStepSize = 30;
+LEOProp.Accuracy        = 1e-12;
+LEOProp.MinStep         = 0.001;
+LEOProp.MaxStep         = 60;            % 60 s: smooth report/plot sampling
+LEOProp.MaxStepAttempts = 50;
+LEOProp.StopIfAccuracyIsViolated = true;
+
+%---------- Coordinate systems -------------------------------------------
+Create CoordinateSystem ISSLVLH;
+ISSLVLH.Origin    = ISS;
+ISSLVLH.Axes      = ObjectReferenced;
+ISSLVLH.XAxis     = R;
+ISSLVLH.ZAxis     = N;
+ISSLVLH.Primary   = Earth;
+ISSLVLH.Secondary = ISS;
+
+%---------- Ground tracking ----------------------------------------------
+Create GroundStation WhiteSands;
+WhiteSands.Id = 'WSC';
+WhiteSands.CentralBody = Earth;
+WhiteSands.StateType = Spherical;
+WhiteSands.HorizonReference = Ellipsoid;
+WhiteSands.Location1 = 32.54;
+WhiteSands.Location2 = -106.61;
+WhiteSands.Location3 = 1.45;
+WhiteSands.MinimumElevationAngle = 5;
+
+Create GroundStation Wallops;
+Wallops.Id = 'WFF';
+Wallops.CentralBody = Earth;
+Wallops.StateType = Spherical;
+Wallops.HorizonReference = Ellipsoid;
+Wallops.Location1 = 37.94;
+Wallops.Location2 = -75.46;
+Wallops.Location3 = 0.01;
+Wallops.MinimumElevationAngle = 5;
+
+Create ContactLocator DragonContacts;
+DragonContacts.Target          = Dragon;
+DragonContacts.Filename        = 'IDSS_Dragon_Contacts.txt';
+DragonContacts.StepSize        = 10;
+DragonContacts.UseLightTimeDelay    = true;
+DragonContacts.UseStellarAberration = true;
+DragonContacts.WriteReport     = true;
+DragonContacts.RunMode         = Automatic;
+DragonContacts.UseEntireInterval = true;
+DragonContacts.Observers       = {WhiteSands, Wallops};
+DragonContacts.OccultingBodies = {Luna};
+DragonContacts.LightTimeDirection = Transmit;
+
+%---------- Burns ---------------------------------------------------------
+Create ImpulsiveBurn H1;
+H1.CoordinateSystem = Local;
+H1.Origin = Earth;
+H1.Axes = VNB;
+H1.DecrementMass = true;
+H1.Tank = {DragonProp};
+H1.Isp = 300;
+H1.GravitationalAccel = 9.81;
+
+Create ImpulsiveBurn H2;
+H2.CoordinateSystem = Local;
+H2.Origin = Earth;
+H2.Axes = VNB;
+H2.DecrementMass = true;
+H2.Tank = {DragonProp};
+H2.Isp = 300;
+H2.GravitationalAccel = 9.81;
+
+Create ImpulsiveBurn PlaneTrim;
+PlaneTrim.CoordinateSystem = Local;
+PlaneTrim.Origin = Earth;
+PlaneTrim.Axes = VNB;
+PlaneTrim.DecrementMass = true;
+PlaneTrim.Tank = {DragonProp};
+PlaneTrim.Isp = 300;
+PlaneTrim.GravitationalAccel = 9.81;
+
+Create ImpulsiveBurn TI;
+TI.CoordinateSystem = Local;
+TI.Origin = Earth;
+TI.Axes = VNB;
+TI.DecrementMass = true;
+TI.Tank = {DragonProp};
+TI.Isp = 300;
+TI.GravitationalAccel = 9.81;
+
+Create ImpulsiveBurn Brake;
+Brake.CoordinateSystem = Local;
+Brake.Origin = Earth;
+Brake.Axes = VNB;
+Brake.DecrementMass = true;
+Brake.Tank = {DragonProp};
+Brake.Isp = 300;
+Brake.GravitationalAccel = 9.81;
+
+Create ImpulsiveBurn Departure;            % post-undock departure burn
+Departure.CoordinateSystem = Local;
+Departure.Origin = Earth;
+Departure.Axes = VNB;
+Departure.Element1 = 0.0;
+Departure.Element2 = 0.0;
+Departure.Element3 = 0.00015;
+Departure.DecrementMass = true;
+Departure.Tank = {DragonProp};
+Departure.Isp = 300;
+Departure.GravitationalAccel = 9.81;
+
+%---------- Solver --------------------------------------------------------
+Create DifferentialCorrector DC;
+DC.ShowProgress      = true;
+DC.ReportStyle       = Normal;
+DC.ReportFile        = 'DifferentialCorrector_IDSS.data';
+DC.MaximumIterations = 60;
+DC.DerivativeMethod  = ForwardDifference;
+DC.Algorithm         = NewtonRaphson;
+
+%---------- Output --------------------------------------------------------
+Create OrbitView EarthView;
+EarthView.SolverIterations   = None;
+EarthView.Add                = {Dragon, ISS, Earth};
+EarthView.CoordinateSystem   = EarthMJ2000Eq;
+EarthView.DrawObject         = [true true true];
+EarthView.ViewPointReference = Earth;
+EarthView.ViewPointVector    = [0 0 30000];
+EarthView.ViewDirection      = Earth;
+EarthView.ViewScaleFactor    = 1;
+EarthView.ViewUpCoordinateSystem = EarthMJ2000Eq;
+EarthView.ViewUpAxis         = Y;
+EarthView.EnableStars        = On;
+EarthView.EnableConstellations = Off;
+
+Create GroundTrackPlot GroundTrack;
+GroundTrack.SolverIterations = None;
+GroundTrack.Add              = {Dragon, ISS};
+GroundTrack.DataCollectFrequency = 1;
+GroundTrack.UpdatePlotFrequency  = 50;
+GroundTrack.CentralBody      = Earth;
+
+Create XYPlot RelMotionPlot;               % V-bar (Y) vs R-bar (X)
+RelMotionPlot.SolverIterations = Current;
+RelMotionPlot.UpperLeft = [ 0.0 0.0 ];
+RelMotionPlot.Size = [ 0.33 0.33 ];
+RelMotionPlot.XVariable  = Dragon.ISSLVLH.Y;
+RelMotionPlot.YVariables = {Dragon.ISSLVLH.X};
+RelMotionPlot.ShowGrid   = true;
+
+% out-of-plane offset [km] vs elapsed days (plane match)
+Create XYPlot CrossTrackPlot;
+CrossTrackPlot.SolverIterations = Current;
+CrossTrackPlot.UpperLeft = [ 0.67 0.0 ];
+CrossTrackPlot.Size = [ 0.33 0.33 ];
+CrossTrackPlot.XVariable = Dragon.ElapsedDays;
+CrossTrackPlot.YVariables = {Dragon.ISSLVLH.Z};
+CrossTrackPlot.ShowGrid = true;
+
+% relative position R/V/H-bar [km] vs elapsed days
+Create XYPlot RelPosTimePlot;
+RelPosTimePlot.SolverIterations = Current;
+RelPosTimePlot.UpperLeft = [ 0.0 0.34 ];
+RelPosTimePlot.Size = [ 0.33 0.33 ];
+RelPosTimePlot.XVariable = Dragon.ElapsedDays;
+RelPosTimePlot.YVariables = {Dragon.ISSLVLH.X, Dragon.ISSLVLH.Y, Dragon.ISSLVLH.Z};
+RelPosTimePlot.ShowGrid = true;
+
+% relative velocity [km/s] vs elapsed days (steps = burns)
+Create XYPlot RelVelTimePlot;
+RelVelTimePlot.SolverIterations = Current;
+RelVelTimePlot.UpperLeft = [ 0.34 0.34 ];
+RelVelTimePlot.Size = [ 0.33 0.33 ];
+RelVelTimePlot.XVariable = Dragon.ElapsedDays;
+RelVelTimePlot.YVariables = {Dragon.ISSLVLH.VX, Dragon.ISSLVLH.VY, Dragon.ISSLVLH.VZ};
+RelVelTimePlot.ShowGrid = true;
+
+% altitudes [km] vs elapsed days
+Create XYPlot AltitudePlot;
+AltitudePlot.SolverIterations = Current;
+AltitudePlot.UpperLeft = [ 0.67 0.34 ];
+AltitudePlot.Size = [ 0.33 0.33 ];
+AltitudePlot.XVariable = Dragon.ElapsedDays;
+AltitudePlot.YVariables = {Dragon.Earth.Altitude, ISS.Earth.Altitude};
+AltitudePlot.ShowGrid = true;
+
+% propellant [kg] vs elapsed days (burns, transfer)
+Create XYPlot PropellantPlot;
+PropellantPlot.SolverIterations = Current;
+PropellantPlot.UpperLeft = [ 0.0 0.67 ];
+PropellantPlot.Size = [ 0.33 0.33 ];
+PropellantPlot.XVariable = Dragon.ElapsedDays;
+PropellantPlot.YVariables = {Dragon.DragonProp.FuelMass};
+PropellantPlot.ShowGrid = true;
+
+Create ReportFile RelNavRpt;
+RelNavRpt.SolverIterations = Current;
+RelNavRpt.Filename     = 'IDSS_RelNav.txt';
+RelNavRpt.Precision    = 15;
+RelNavRpt.WriteHeaders = true;
+RelNavRpt.LeftJustify  = On;
+RelNavRpt.FixedWidth   = true;
+RelNavRpt.Delimiter    = ' ';
+RelNavRpt.ColumnWidth  = 24;
+RelNavRpt.Add = {Dragon.UTCModJulian, Dragon.ISSLVLH.X, Dragon.ISSLVLH.Y, Dragon.ISSLVLH.Z, Dragon.ISSLVLH.VX, Dragon.ISSLVLH.VY, Dragon.ISSLVLH.VZ, Dragon.Earth.Altitude, ISS.Earth.Altitude, Dragon.TotalMass, Dragon.DragonProp.FuelMass};
+
+Create ReportFile HandoverRpt;
+HandoverRpt.Filename     = 'IDSS_Handover.txt';
+HandoverRpt.Precision    = 16;
+HandoverRpt.WriteHeaders = true;
+HandoverRpt.LeftJustify  = On;
+HandoverRpt.FixedWidth   = true;
+HandoverRpt.Delimiter    = ' ';
+HandoverRpt.ColumnWidth  = 26;
+
+Create ReportFile MissionSummary;
+MissionSummary.Filename     = 'IDSS_MissionSummary.txt';
+MissionSummary.Precision    = 10;
+MissionSummary.WriteHeaders = true;
+MissionSummary.FixedWidth   = true;
+MissionSummary.Delimiter    = ' ';
+MissionSummary.ColumnWidth  = 24;
+
+%---------- Variables -----------------------------------------------------
+Create Variable Mu Pi R2D TgtR At Th nISS PhiStop PhaseAng LoopCount DragonY TrimGuess;
+Mu  = 398600.4415;
+Pi  = 3.141592653589793;
+R2D = 57.29577951308232;
+
+%==========================================================================
+BeginMissionSequence;
+%==========================================================================
+
+%---- PHASE 1: injection, short coast -------------------------------------
+Propagate 'P1: post-insertion coast' LEOProp(Dragon, ISS) {Dragon.ElapsedSecs = 600};
+
+%---- PHASE 2: phasing to the Hohmann lead angle --------------------------
+% Target co-elliptic orbit 2.5 km below ISS; arrive ~15 km behind.
+TgtR     = ISS.Earth.SMA - 2.5;
+At       = (Dragon.Earth.SMA + TgtR) / 2;
+Th       = Pi * sqrt(At^3 / Mu);
+nISS     = sqrt(Mu / ISS.Earth.SMA^3);
+PhiStop  = (Pi - nISS * Th) * R2D + (15 / ISS.Earth.SMA) * R2D;
+PhaseAng = atan2(-Dragon.ISSLVLH.Y, Dragon.ISSLVLH.X + ISS.Earth.RMAG) * R2D;
+LoopCount = 0;
+While PhaseAng > PhiStop & LoopCount < 5000
+   Propagate 'P2: phasing 30 s' LEOProp(Dragon, ISS) {Dragon.ElapsedSecs = 30};
+   PhaseAng  = atan2(-Dragon.ISSLVLH.Y, Dragon.ISSLVLH.X + ISS.Earth.RMAG) * R2D;
+   LoopCount = LoopCount + 1;
+EndWhile;
+
+%---- PHASE 3: Hohmann transfer to co-elliptic + plane match --------------
+Target 'P3a: Hohmann #1 (raise apogee)' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(H1.Element1 = 0.06, {Perturbation = 1e-6, Lower = 0.0, Upper = 0.3, MaxStep = 0.02, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver H1(Dragon);
+   Achieve DC(Dragon.Earth.RadApo = TgtR, {Tolerance = 0.05});
+EndTarget;
+Propagate 'P3: coast to apogee' LEOProp(Dragon, ISS) {Dragon.Apoapsis};
+Target 'P3b: Hohmann #2 (co-elliptic)' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(H2.Element1 = 0.06, {Perturbation = 1e-6, Lower = 0.0, Upper = 0.3, MaxStep = 0.02, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver H2(Dragon);
+   Achieve DC(Dragon.Earth.SMA = TgtR, {Tolerance = 0.05});
+EndTarget;
+
+Propagate 'P3c: coast to ISS-plane crossing' LEOProp(Dragon, ISS) {Dragon.ISSLVLH.Z = 0};
+TrimGuess = -Dragon.ISSLVLH.VZ;
+Target 'P3c: plane match' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(PlaneTrim.Element2 = TrimGuess, {Perturbation = 1e-7, Lower = -0.05, Upper = 0.05, MaxStep = 0.005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver PlaneTrim(Dragon);
+   Achieve DC(Dragon.ISSLVLH.VZ = 0.0, {Tolerance = 1e-6});
+EndTarget;
+
+%---- PHASE 4: co-elliptic drift until ~8 km behind -----------------------
+DragonY   = Dragon.ISSLVLH.Y;
+LoopCount = 0;
+While DragonY < -8 & LoopCount < 2000
+   Propagate 'P4: co-elliptic 30 s' LEOProp(Dragon, ISS) {Dragon.ElapsedSecs = 30};
+   DragonY   = Dragon.ISSLVLH.Y;
+   LoopCount = LoopCount + 1;
+EndWhile;
+
+%---- PHASE 5: rendezvous hops --------------------------------------------
+% A: approach-ellipsoid entry, 400 m below / 1.5 km behind (35 min)
+Target 'P5a: TI to point A' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(TI.Element1 = 0, {Perturbation = 1e-7, Lower = -0.02, Upper = 0.02, MaxStep = 0.002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element2 = 0, {Perturbation = 1e-7, Lower = -0.02, Upper = 0.02, MaxStep = 0.002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element3 = 0, {Perturbation = 1e-7, Lower = -0.02, Upper = 0.02, MaxStep = 0.002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver TI(Dragon);
+   Propagate LEOProp(Dragon, ISS) {Dragon.ElapsedSecs = 2100};
+   Achieve DC(Dragon.ISSLVLH.X = -0.4, {Tolerance = 0.005});
+   Achieve DC(Dragon.ISSLVLH.Y = -1.5, {Tolerance = 0.005});
+   Achieve DC(Dragon.ISSLVLH.Z = 0.0,  {Tolerance = 0.005});
+EndTarget;
+Target 'P5a: brake at A' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(Brake.Element1 = 0, {Perturbation = 1e-7, Lower = -0.02, Upper = 0.02, MaxStep = 0.002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element2 = 0, {Perturbation = 1e-7, Lower = -0.02, Upper = 0.02, MaxStep = 0.002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element3 = 0, {Perturbation = 1e-7, Lower = -0.02, Upper = 0.02, MaxStep = 0.002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver Brake(Dragon);
+   Achieve DC(Dragon.ISSLVLH.VX = 0.0, {Tolerance = 1e-7});
+   Achieve DC(Dragon.ISSLVLH.VY = 0.0, {Tolerance = 1e-7});
+   Achieve DC(Dragon.ISSLVLH.VZ = 0.0, {Tolerance = 1e-7});
+EndTarget;
+Propagate 'Hold at A (GO for approach)' LEOProp(Dragon, ISS) {Dragon.ElapsedSecs = 600};
+
+% WP0: 400 m directly below ISS (fly-through, 30 min)
+Target 'P5b: TI to WP0' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(TI.Element1 = 0, {Perturbation = 1e-8, Lower = -0.01, Upper = 0.01, MaxStep = 0.001, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element2 = 0, {Perturbation = 1e-8, Lower = -0.01, Upper = 0.01, MaxStep = 0.001, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element3 = 0, {Perturbation = 1e-8, Lower = -0.01, Upper = 0.01, MaxStep = 0.001, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver TI(Dragon);
+   Propagate LEOProp(Dragon, ISS) {Dragon.ElapsedSecs = 1800};
+   Achieve DC(Dragon.ISSLVLH.X = -0.4, {Tolerance = 0.002});
+   Achieve DC(Dragon.ISSLVLH.Y = 0.0,  {Tolerance = 0.002});
+   Achieve DC(Dragon.ISSLVLH.Z = 0.0,  {Tolerance = 0.002});
+EndTarget;
+
+% WP1: 220 m ahead on +V-bar, on the Node 2 forward docking axis (30 min)
+Target 'P5c: TI to WP1' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(TI.Element1 = 0, {Perturbation = 1e-8, Lower = -0.01, Upper = 0.01, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element2 = 0, {Perturbation = 1e-8, Lower = -0.01, Upper = 0.01, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element3 = 0, {Perturbation = 1e-8, Lower = -0.01, Upper = 0.01, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver TI(Dragon);
+   Propagate LEOProp(Dragon, ISS) {Dragon.ElapsedSecs = 1800};
+   Achieve DC(Dragon.ISSLVLH.X = 0.0,  {Tolerance = 0.0005});
+   Achieve DC(Dragon.ISSLVLH.Y = 0.22, {Tolerance = 0.0005});
+   Achieve DC(Dragon.ISSLVLH.Z = 0.0,  {Tolerance = 0.0005});
+EndTarget;
+Target 'P5c: brake at WP1' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(Brake.Element1 = 0, {Perturbation = 1e-8, Lower = -0.01, Upper = 0.01, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element2 = 0, {Perturbation = 1e-8, Lower = -0.01, Upper = 0.01, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element3 = 0, {Perturbation = 1e-8, Lower = -0.01, Upper = 0.01, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver Brake(Dragon);
+   Achieve DC(Dragon.ISSLVLH.VX = 0.0, {Tolerance = 1e-8});
+   Achieve DC(Dragon.ISSLVLH.VY = 0.0, {Tolerance = 1e-8});
+   Achieve DC(Dragon.ISSLVLH.VZ = 0.0, {Tolerance = 1e-8});
+EndTarget;
+Propagate 'Hold at WP1 (GO for final approach)' LEOProp(Dragon, ISS) {Dragon.ElapsedSecs = 600};
+
+% WP2: 20 m ahead on +V-bar (15 min) = MuJoCo hand-over
+Target 'P5d: TI to WP2' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(TI.Element1 = 0, {Perturbation = 1e-8, Lower = -0.005, Upper = 0.005, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element2 = 0, {Perturbation = 1e-8, Lower = -0.005, Upper = 0.005, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element3 = 0, {Perturbation = 1e-8, Lower = -0.005, Upper = 0.005, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver TI(Dragon);
+   Propagate LEOProp(Dragon, ISS) {Dragon.ElapsedSecs = 900};
+   Achieve DC(Dragon.ISSLVLH.X = 0.0,  {Tolerance = 0.0002});
+   Achieve DC(Dragon.ISSLVLH.Y = 0.02, {Tolerance = 0.0002});
+   Achieve DC(Dragon.ISSLVLH.Z = 0.0,  {Tolerance = 0.0002});
+EndTarget;
+Target 'P5d: brake at WP2' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(Brake.Element1 = 0, {Perturbation = 1e-8, Lower = -0.005, Upper = 0.005, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element2 = 0, {Perturbation = 1e-8, Lower = -0.005, Upper = 0.005, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element3 = 0, {Perturbation = 1e-8, Lower = -0.005, Upper = 0.005, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver Brake(Dragon);
+   Achieve DC(Dragon.ISSLVLH.VX = 0.0, {Tolerance = 1e-8});
+   Achieve DC(Dragon.ISSLVLH.VY = 0.0, {Tolerance = 1e-8});
+   Achieve DC(Dragon.ISSLVLH.VZ = 0.0, {Tolerance = 1e-8});
+EndTarget;
+
+%---- PHASE 6: hand-over (MJD, X Y Z km, VX VY VZ km/s, masses) ----------
+PenUp RelPosTimePlot;
+PenUp RelVelTimePlot;
+PenUp CrossTrackPlot;
+PenUp RelMotionPlot;      % post-docking drift is in the RelNav report, not the plot
+Report HandoverRpt Dragon.UTCModJulian Dragon.ISSLVLH.X Dragon.ISSLVLH.Y Dragon.ISSLVLH.Z Dragon.ISSLVLH.VX Dragon.ISSLVLH.VY Dragon.ISSLVLH.VZ Dragon.TotalMass ISS.TotalMass;
+Report MissionSummary Dragon.UTCGregorian Dragon.TotalMass Dragon.DragonProp.FuelMass Dragon.ElapsedDays;
+
+% Docked (contact dynamics in MuJoCo): co-locate and propagate the stack
+Dragon.X  = ISS.EarthMJ2000Eq.X;
+Dragon.Y  = ISS.EarthMJ2000Eq.Y;
+Dragon.Z  = ISS.EarthMJ2000Eq.Z;
+Dragon.VX = ISS.EarthMJ2000Eq.VX;
+Dragon.VY = ISS.EarthMJ2000Eq.VY;
+Dragon.VZ = ISS.EarthMJ2000Eq.VZ;
+Propagate 'P6: mated (hatch open)' LEOProp(Dragon, ISS) {Dragon.ElapsedSecs = 7200};
+
+Maneuver 'Undock / departure' Departure(Dragon);
+Propagate 'Departure coast 2 orbits' LEOProp(Dragon, ISS) {Dragon.ElapsedSecs = 11200};
+Report MissionSummary Dragon.UTCGregorian Dragon.TotalMass Dragon.DragonProp.FuelMass Dragon.ElapsedDays;

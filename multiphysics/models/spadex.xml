@@ -1,0 +1,188 @@
+<mujoco model="baseline_spadex">
+  <compiler angle="degree" autolimits="true"/>
+  <option timestep="0.002" gravity="0 0 0" integrator="implicitfast" cone="elliptic" impratio="5"/>
+  <size memory="24M"/>
+  <visual>
+    <global offwidth="1600" offheight="900" fovy="40"/>
+    <map znear="0.002" zfar="120"/>
+    <quality shadowsize="4096"/>
+    <headlight ambient="0.25 0.25 0.25" diffuse="0.7 0.7 0.7" specular="0.2 0.2 0.2"/>
+  </visual>
+  <asset>
+    <texture name="space" type="skybox" builtin="gradient" rgb1="0 0 0.03" rgb2="0 0 0" width="512" height="512" mark="random" markrgb="1 1 1" random="0.002"/>
+    <material name="white" rgba="0.92 0.92 0.92 1"/>
+    <material name="trunk" rgba="0.85 0.85 0.85 1"/>
+    <material name="metal" rgba="0.62 0.62 0.68 1" specular="0.9"/>
+    <material name="solar" rgba="0.08 0.12 0.42 1" specular="0.7"/>
+    <material name="mli_gold" rgba="0.85 0.65 0.18 1" specular="0.8"/>
+    <material name="mli_silver" rgba="0.75 0.75 0.78 1" specular="0.8"/>
+    <material name="ring" rgba="0.75 0.75 0.80 1" specular="0.9"/>
+    <material name="petal" rgba="0.95 0.55 0.10 1" specular="0.6"/>
+    <material name="latch" rgba="0.9 0.1 0.1 1"/>
+    <material name="hatch" rgba="0.35 0.35 0.38 1"/>
+    
+  </asset>
+  <default>
+    <geom contype="0" conaffinity="0" condim="3" friction="0.2 0.005 0.0001"
+          solref="0.01 1" solimp="0.95 0.99 0.001" margin="0.001"/>
+    <default class="visual"><geom contype="0" conaffinity="0" group="1"/></default>
+    <default class="bus_col"><geom contype="1" conaffinity="1" group="2"/></default>
+    <default class="dock_col"><geom contype="2" conaffinity="2" group="2" /></default>
+    <site size="0.02" rgba="1 0 0 1" group="4"/>
+  </default>
+
+  <worldbody>
+    <light name="sun" directional="true" pos="0 0 50" dir="0.3 0.5 -1" diffuse="0.9 0.9 0.85" castshadow="true"/>
+
+    <!-- ================= TARGET (SDX02) ================= -->
+    <body name="target" pos="0 0 0" quat="-0.00049256 -0.00073884 0.0024628 0.999997">
+      <freejoint name="target_free"/>
+      <inertial pos="0 0 0" mass="220.0" diaginertia="28 25 30"/>
+      <geom class="bus_col" type="box" size="0.42 0.4 0.45" material="mli_gold"/>
+      <geom class="visual" type="capsule" size="0.015" fromto="0 0 -0.45 0 0 -0.650" material="metal"/>
+      <geom class="visual" type="box" size="0.01 0.380 0.540" pos="0 0 -1.190" material="solar"/>
+      <geom class="visual" type="capsule" size="0.015" fromto="0 0 0.45 0 0 0.650" material="metal"/>
+      <geom class="visual" type="box" size="0.01 0.380 0.540" pos="0 0 1.190" material="solar"/>
+      <geom class="visual" type="cylinder" size="0.126 0.04" pos="-0.460 0 0.180" euler="0 90 0" material="white"/>
+      <geom class="visual" type="box" size="0.04 0.03 0.04" pos="0.273 0.430 0.293" material="metal"/>
+      <site name="tgt_cm" pos="0 0 0"/>
+      <body name="tgt_tank" pos="0 0 0">
+        <inertial pos="0 0 0" mass="0.01" diaginertia="9e-05 9e-05 9e-05"/>
+      </body>
+      <body name="tgt_port" pos="0 0.45 0" euler="-90 0 0">
+        <inertial pos="0 0 0" mass="3.0" diaginertia="0.151875 0.151875 0.151875"/>
+        <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.22500 0.00000 0 0.21936 0.05007 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.21936 0.05007 0 0.20272 0.09762 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.20272 0.09762 0 0.17591 0.14029 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.17591 0.14029 0 0.14029 0.17591 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.14029 0.17591 0 0.09762 0.20272 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.09762 0.20272 0 0.05007 0.21936 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.05007 0.21936 0 0.00000 0.22500 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.00000 0.22500 0 -0.05007 0.21936 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.05007 0.21936 0 -0.09762 0.20272 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.09762 0.20272 0 -0.14029 0.17591 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.14029 0.17591 0 -0.17591 0.14029 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.17591 0.14029 0 -0.20272 0.09762 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.20272 0.09762 0 -0.21936 0.05007 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.21936 0.05007 0 -0.22500 0.00000 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.22500 0.00000 0 -0.21936 -0.05007 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.21936 -0.05007 0 -0.20272 -0.09762 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.20272 -0.09762 0 -0.17591 -0.14029 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.17591 -0.14029 0 -0.14029 -0.17591 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.14029 -0.17591 0 -0.09762 -0.20272 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.09762 -0.20272 0 -0.05007 -0.21936 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.05007 -0.21936 0 -0.00000 -0.22500 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.00000 -0.22500 0 0.05007 -0.21936 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.05007 -0.21936 0 0.09762 -0.20272 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.09762 -0.20272 0 0.14029 -0.17591 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.14029 -0.17591 0 0.17591 -0.14029 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.17591 -0.14029 0 0.20272 -0.09762 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.20272 -0.09762 0 0.21936 -0.05007 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.21936 -0.05007 0 0.22500 -0.00000 0"/>
+          <geom class="dock_col" type="box" size="0.0800 0.0040 0.0552" pos="1.02626e-17 0.167601 0.05" xyaxes="-1 6.12323e-17 0 -5.54953e-17 -0.906308 -0.422618" material="petal"/>
+          <geom class="visual" type="box" size="0.03 0.03 0.02" pos="-0.1812 0.1046 0.0" material="latch"/>
+          <geom class="dock_col" type="box" size="0.0800 0.0040 0.0552" pos="-0.145147 -0.0838004 0.05" xyaxes="0.5 -0.866025 0 0.784886 0.453154 -0.422618" material="petal"/>
+          <geom class="visual" type="box" size="0.03 0.03 0.02" pos="-0.0000 -0.2093 0.0" material="latch"/>
+          <geom class="dock_col" type="box" size="0.0800 0.0040 0.0552" pos="0.145147 -0.0838004 0.05" xyaxes="0.5 0.866025 0 -0.784886 0.453154 -0.422618" material="petal"/>
+          <geom class="visual" type="box" size="0.03 0.03 0.02" pos="0.1812 0.1046 0.0" material="latch"/>
+          <geom class="visual" type="cylinder" size="0.1845 0.0120" pos="0 0 -0.0180" material="hatch"/>
+          <site name="tgt_ring" pos="0 0 0"/>
+        
+      </body>
+    </body>
+
+    <!-- ================= CHASER (SDX01) ================= -->
+    <body name="chaser" pos="0.000168822 -15.4502 4.55207e-05" quat="0.999848 0.0064539 0.00161348 0.0161348">
+      <freejoint name="chaser_free"/>
+      <inertial pos="0 0 0" mass="190.0" diaginertia="28 25 30"/>
+      <geom class="bus_col" type="box" size="0.42 0.4 0.45" material="mli_silver"/>
+      <geom class="visual" type="capsule" size="0.015" fromto="0 0 -0.45 0 0 -0.650" material="metal"/>
+      <geom class="visual" type="box" size="0.01 0.380 0.540" pos="0 0 -1.190" material="solar"/>
+      <geom class="visual" type="capsule" size="0.015" fromto="0 0 0.45 0 0 0.650" material="metal"/>
+      <geom class="visual" type="box" size="0.01 0.380 0.540" pos="0 0 1.190" material="solar"/>
+      <geom class="visual" type="cylinder" size="0.126 0.04" pos="-0.460 0 0.180" euler="0 90 0" material="white"/>
+      <geom class="visual" type="box" size="0.04 0.03 0.04" pos="0.273 0.430 0.293" material="metal"/>
+      <site name="chs_cm" pos="0 0 0"/>
+      <camera name="docking_cam" pos="0.293 0.450 0" xyaxes="-1 0 0 0 0 1" fovy="45"/>
+      <body name="chs_tank" pos="0 0 0">
+        <inertial pos="0 0 0" mass="25.0" diaginertia="0.9 0.9 0.9"/>
+      </body>
+      <body name="chs_xfer" pos="0 0 0">
+        <inertial pos="0 0 0" mass="0.01" diaginertia="5.76e-05 5.76e-05 5.76e-05"/>
+      </body>
+      <body name="scs_base" pos="0 0.45 0" euler="-90 0 0">
+        <geom class="visual" type="cylinder" size="0.2363 0.0180" pos="0 0 -0.0180" material="metal"/>
+        
+        
+        <!-- Soft-Capture System: ring on a 6-DOF compliant mount -->
+        <body name="scs_ring" pos="0 0 0">
+          <joint name="scs_x"  type="slide" axis="1 0 0" range="-0.04 0.04" stiffness="120.0" damping="150.0"/>
+          <joint name="scs_y"  type="slide" axis="0 1 0" range="-0.04 0.04" stiffness="120.0" damping="150.0"/>
+          <joint name="scs_z"  type="slide" axis="0 0 1" range="-0.01 0.090" damping="200.0"/>
+          <joint name="scs_rx" type="hinge" axis="1 0 0" range="-6.0 6.0" stiffness="40.0" damping="30.0"/>
+          <joint name="scs_ry" type="hinge" axis="0 1 0" range="-6.0 6.0" stiffness="40.0" damping="30.0"/>
+          <joint name="scs_rz" type="hinge" axis="0 0 1" range="-6.0 6.0" stiffness="40.0" damping="30.0"/>
+          <inertial pos="0 0 0" mass="4.0" diaginertia="0.1013 0.1013 0.2025"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.22500 0.00000 0 0.21936 0.05007 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.21936 0.05007 0 0.20272 0.09762 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.20272 0.09762 0 0.17591 0.14029 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.17591 0.14029 0 0.14029 0.17591 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.14029 0.17591 0 0.09762 0.20272 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.09762 0.20272 0 0.05007 0.21936 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.05007 0.21936 0 0.00000 0.22500 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.00000 0.22500 0 -0.05007 0.21936 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.05007 0.21936 0 -0.09762 0.20272 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.09762 0.20272 0 -0.14029 0.17591 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.14029 0.17591 0 -0.17591 0.14029 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.17591 0.14029 0 -0.20272 0.09762 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.20272 0.09762 0 -0.21936 0.05007 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.21936 0.05007 0 -0.22500 0.00000 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.22500 0.00000 0 -0.21936 -0.05007 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.21936 -0.05007 0 -0.20272 -0.09762 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.20272 -0.09762 0 -0.17591 -0.14029 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.17591 -0.14029 0 -0.14029 -0.17591 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.14029 -0.17591 0 -0.09762 -0.20272 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.09762 -0.20272 0 -0.05007 -0.21936 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.05007 -0.21936 0 -0.00000 -0.22500 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="-0.00000 -0.22500 0 0.05007 -0.21936 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.05007 -0.21936 0 0.09762 -0.20272 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.09762 -0.20272 0 0.14029 -0.17591 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.14029 -0.17591 0 0.17591 -0.14029 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.17591 -0.14029 0 0.20272 -0.09762 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.20272 -0.09762 0 0.21936 -0.05007 0"/>
+          <geom class="dock_col" type="capsule" size="0.012" material="ring" fromto="0.21936 -0.05007 0 0.22500 -0.00000 0"/>
+          <geom class="dock_col" type="box" size="0.0800 0.0040 0.0552" pos="0.145147 0.0838004 0.05" xyaxes="-0.5 0.866025 0 -0.784886 -0.453154 -0.422618" material="petal"/>
+          <geom class="visual" type="box" size="0.03 0.03 0.02" pos="0.0000 0.2093 0.0" material="latch"/>
+          <geom class="dock_col" type="box" size="0.0800 0.0040 0.0552" pos="-0.145147 0.0838004 0.05" xyaxes="-0.5 -0.866025 0 0.784886 -0.453154 -0.422618" material="petal"/>
+          <geom class="visual" type="box" size="0.03 0.03 0.02" pos="-0.1812 -0.1046 0.0" material="latch"/>
+          <geom class="dock_col" type="box" size="0.0800 0.0040 0.0552" pos="-3.07878e-17 -0.167601 0.05" xyaxes="1 -1.83697e-16 0 1.66486e-16 0.906308 -0.422618" material="petal"/>
+          <geom class="visual" type="box" size="0.03 0.03 0.02" pos="0.1812 -0.1046 0.0" material="latch"/>
+          <geom class="visual" type="cylinder" size="0.1845 0.0120" pos="0 0 -0.0180" material="hatch"/>
+          <site name="chs_ring" pos="0 0 0"/>
+          
+          
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  
+
+  <equality>
+    <weld name="soft_capture" body1="scs_ring" body2="tgt_port" active="false" solref="0.03 1"/>
+    <weld name="hard_capture" body1="chaser" body2="target" active="false" solref="0.03 1"/>
+  </equality>
+
+  <actuator>
+    <general name="Fx" site="chs_cm" gear="1 0 0 0 0 0" ctrlrange="-4.0 4.0"/>
+    <general name="Fy" site="chs_cm" gear="0 1 0 0 0 0" ctrlrange="-4.0 4.0"/>
+    <general name="Fz" site="chs_cm" gear="0 0 1 0 0 0" ctrlrange="-4.0 4.0"/>
+    <general name="Tx" site="chs_cm" gear="0 0 0 1 0 0" ctrlrange="-0.3 0.3"/>
+    <general name="Ty" site="chs_cm" gear="0 0 0 0 1 0" ctrlrange="-0.3 0.3"/>
+    <general name="Tz" site="chs_cm" gear="0 0 0 0 0 1" ctrlrange="-0.3 0.3"/>
+    <position name="scs_drive" joint="scs_z" kp="150.0" ctrlrange="-0.01 0.090"/>
+    <general name="tgt_Tx" site="tgt_cm" gear="0 0 0 1 0 0" ctrlrange="-0.1 0.1"/>
+    <general name="tgt_Ty" site="tgt_cm" gear="0 0 0 0 1 0" ctrlrange="-0.1 0.1"/>
+    <general name="tgt_Tz" site="tgt_cm" gear="0 0 0 0 0 1" ctrlrange="-0.1 0.1"/>
+  </actuator>
+</mujoco>

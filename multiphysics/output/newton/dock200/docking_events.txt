@@ -1,0 +1,5 @@
+t=   20.00s  [APPROACH     ] -> APPROACH (rel-nav locked, range 9.6 m)
+t=  328.90s  [GATE         ] -> GATE (2 m hold point)
+t=  348.90s  [FINAL        ] -> FINAL (GO: lateral 5.6 mm)
+t=  544.80s  [CONTACT      ] -> CONTACT (thrusters inhibited, free drift to contact)
+t=  598.80s  [ABORT        ] -> ABORT (no capture, attempt 1)

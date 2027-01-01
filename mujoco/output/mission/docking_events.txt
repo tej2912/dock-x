@@ -1,0 +1,24 @@
+t=   19.90s  [APPROACH     ] -> APPROACH (rel-nav locked, range 9.6 m)
+t=  328.90s  [GATE         ] -> GATE (2 m hold point)
+t=  329.00s  [GATE         ] client within 2.0 m: capture ring extending 40 mm on the Stewart platform
+t=  339.60s  [GATE         ] capture ring extended (39.3 mm), ready for final approach
+t=  348.90s  [FINAL        ] -> FINAL (GO: lateral 2.6 mm)
+t=  520.60s  [FINAL        ] client within 0.30 m: fuel probe extending (10 mm, behind the extended capture ring)
+t=  544.80s  [CONTACT      ] -> CONTACT (thrusters inhibited, free drift to contact)
+t=  548.60s  [CONTACT      ] first contact: v_close=9.9 mm/s  lat=3.1 mm  ang=0.00 deg  lat_rate=0.1 mm/s  ang_rate=0.002 deg/s
+t=  549.43s  [SOFT_CAPTURE ] -> SOFT_CAPTURE (latches closed: lateral 0.3 mm, tilt 0.01 deg)
+t=  556.10s  [RETRACT      ] -> RETRACT (loads attenuated, dv=0.36 mm/s; retracting ring)
+t=  576.20s  [HARD_CAPTURE ] -> HARD_CAPTURE (structural hooks closed, interface sealed)
+t=  576.20s  [HARD_CAPTURE ] hook gang-drive: turning -8 deg to close 6 hooks
+t=  576.20s  [HARD_CAPTURE ] probe/receptacle misalignment 0.244 mm (within the 0.3 mm socket clearance)
+t=  578.20s  [MATED        ] -> MATED (6 hooks closed at -8.0 deg, interface sealed)
+t=  578.30s  [MATED        ] fuel probe seated by the ring retraction (pre-extended) (10.0 mm stroke), dry-break coupling open
+t=  583.40s  [MATED        ] coupling engaged, pressure-decay leak check passed; valves OPEN
+t=  643.50s  [MATED        ] transfer complete: 12.00 kg; valves CLOSED, coupling purge
+t=  648.60s  [MATED        ] coupling retracted
+t=  648.80s  [MATED        ] probe retracted; hook gang-drive opening
+t=  649.90s  [MATED        ] hooks open (0.1 deg)
+t=  650.00s  [UNDOCK       ] -> UNDOCK (hooks + latches released, ring push-off)
+t=  677.40s  [UNDOCK       ] clear of the client: capture ring stowing
+t=  687.50s  [UNDOCK       ] capture ring stowed
+t=  942.60s  [DONE         ] -> DONE (chaser at 5 m)

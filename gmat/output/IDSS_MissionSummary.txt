@@ -1,0 +1,4 @@
+Dragon.UTCGregorian        Dragon.TotalMass           Dragon.DragonProp.FuelMass   Dragon.ElapsedDays         
+15 Mar 2027 17:14:24.092   11686.67858                1886.678583                  0.2183344022               
+Dragon.UTCGregorian        Dragon.TotalMass           Dragon.DragonProp.FuelMass   Dragon.ElapsedDays         
+15 Mar 2027 22:21:04.092   11686.08295                1886.082946                  0.4312973652               

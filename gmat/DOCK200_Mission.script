@@ -1,0 +1,606 @@
+%==========================================================================
+%  MISSION : Dock X SERVICER -> CLIENT SMALLSAT  (rendezvous, docking,
+%            propellant transfer)
+%--------------------------------------------------------------------------
+%  The servicer carries the ACTIVE half of Dock X; the
+%  client carries the PASSIVE half.  Masses and tank sizes match the MuJoCo
+%  model built from the CAD (mujoco/dock200_cad_model.py).
+%
+%  GMAT covers launch injection -> tracking -> rendezvous -> 10 m hand-over
+%  and the refuelling bookkeeping.  Contact dynamics of the docking itself
+%  run in MuJoCo:  python mujoco/dock200_mission_sim.py --handover ...
+%
+%  Phases
+%   1. Injection   : PSLV-class rideshare drop-off (PS4) 30 km below the
+%                    client, 5 deg behind it, small plane dispersion
+%                    (GMAT has no ascent model: the run starts at injection)
+%   2. LEOP + phasing: the lower orbit catches up with the client
+%                    (ISTRAC contact windows for both spacecraft)
+%   3. Transfer    : plane match at the node, then a targeted in-plane
+%                    two-impulse transfer to the 5 km V-bar hold
+%   4. Rendezvous  : V-bar hold points behind the client
+%                    5 km -> 1 km -> 250 m -> 50 m -> 10 m (hand-over)
+%   5. Hand-over   : relative state + masses -> DOCK200_Handover.txt
+%   6. Docked      : propellant transfer (tank bookkeeping), undock
+%   7. Client test burn on the new propellant
+%
+%  Frame ClientLVLH: X = R-bar (up), Y = V-bar, Z = H-bar.
+%  Units: km, km/s, kg, s.  Orbits and masses are representative.
+%
+%  Check convergence after a run: search GmatLog.txt for "did NOT converge".
+%==========================================================================
+
+%---------- Spacecraft ----------------------------------------------------
+Create Spacecraft Client;
+Client.DateFormat = UTCGregorian;
+Client.Epoch = '15 Mar 2027 04:30:00.000';
+Client.CoordinateSystem = EarthMJ2000Eq;
+Client.DisplayStateType = Keplerian;
+Client.SMA = 6878.137;
+Client.ECC = 0.0002;
+Client.INC = 97.40;
+Client.RAAN = 60.0;
+Client.AOP = 0.0;
+Client.TA = 5.0;
+Client.DryMass = 120;
+Client.Cd = 2.2;
+Client.Cr = 1.3;
+Client.DragArea = 0.6;
+Client.SRPArea = 1.0;
+Client.Id = 'CLIENT';
+Client.NAIFId = -10070001;
+Client.NAIFIdReferenceFrame = -9070001;
+Client.Tanks = {ClientTank};
+
+Create Spacecraft Servicer;
+Servicer.DateFormat = UTCGregorian;
+Servicer.Epoch = '15 Mar 2027 04:30:00.000';
+Servicer.CoordinateSystem = EarthMJ2000Eq;
+Servicer.DisplayStateType = Keplerian;
+Servicer.SMA = 6848.137;
+Servicer.ECC = 0.0004;
+Servicer.INC = 97.41;
+Servicer.RAAN = 60.01;
+Servicer.AOP = 0.0;
+Servicer.TA = 0.0;
+Servicer.DryMass = 150;
+Servicer.Cd = 2.2;
+Servicer.Cr = 1.3;
+Servicer.DragArea = 0.8;
+Servicer.SRPArea = 1.5;
+Servicer.Id = 'DOCK200_SVC';
+Servicer.NAIFId = -10080001;
+Servicer.NAIFIdReferenceFrame = -9080001;
+Servicer.Tanks = {SvcPropTank, SvcXferTank};
+
+%---------- Tanks (hydrazine) ---------------------------------------------
+% servicer's own propellant (rendezvous + RCS)
+Create ChemicalTank SvcPropTank;
+SvcPropTank.AllowNegativeFuelMass = false;
+SvcPropTank.FuelMass = 20;
+SvcPropTank.Pressure = 2200;
+SvcPropTank.Temperature = 20;
+SvcPropTank.RefTemperature = 20;
+SvcPropTank.Volume = 0.03;
+SvcPropTank.FuelDensity = 1010;
+SvcPropTank.PressureModel = PressureRegulated;
+
+% propellant carried for the client (delivered through the Dock X coupling)
+Create ChemicalTank SvcXferTank;
+SvcXferTank.AllowNegativeFuelMass = false;
+SvcXferTank.FuelMass = 15;
+SvcXferTank.Pressure = 2200;
+SvcXferTank.Temperature = 20;
+SvcXferTank.RefTemperature = 20;
+SvcXferTank.Volume = 0.02;
+SvcXferTank.FuelDensity = 1010;
+SvcXferTank.PressureModel = PressureRegulated;
+
+Create ChemicalTank ClientTank;
+ClientTank.AllowNegativeFuelMass = false;
+ClientTank.FuelMass = 2;
+ClientTank.Pressure = 2200;
+ClientTank.Temperature = 20;
+ClientTank.RefTemperature = 20;
+ClientTank.Volume = 0.02;
+ClientTank.FuelDensity = 1010;
+ClientTank.PressureModel = PressureRegulated;
+
+%---------- Force model (LEO: 10x10 gravity, drag, Sun/Moon, SRP) ---------
+Create ForceModel LEOForces;
+LEOForces.CentralBody = Earth;
+LEOForces.PrimaryBodies = {Earth};
+LEOForces.PointMasses = {Sun, Luna};
+LEOForces.SRP = On;
+LEOForces.RelativisticCorrection = Off;
+LEOForces.ErrorControl = RSSStep;
+LEOForces.GravityField.Earth.Degree = 10;
+LEOForces.GravityField.Earth.Order = 10;
+LEOForces.GravityField.Earth.PotentialFile = 'JGM2.cof';
+LEOForces.GravityField.Earth.TideModel = 'None';
+LEOForces.Drag.AtmosphereModel = JacchiaRoberts;
+LEOForces.Drag.F107 = 150;
+LEOForces.Drag.F107A = 150;
+LEOForces.Drag.MagneticIndex = 3;
+LEOForces.SRP.Flux = 1367;
+LEOForces.SRP.Nominal_Sun = 149597870.691;
+
+Create Propagator LEOProp;
+LEOProp.FM = LEOForces;
+LEOProp.Type = RungeKutta89;
+LEOProp.InitialStepSize = 30;
+LEOProp.Accuracy = 1e-12;
+LEOProp.MinStep = 0.001;
+LEOProp.MaxStep = 60;            % 60 s: smooth report/plot sampling
+LEOProp.MaxStepAttempts = 50;
+LEOProp.StopIfAccuracyIsViolated = true;
+
+%---------- Coordinate systems -------------------------------------------
+Create CoordinateSystem ClientLVLH;
+ClientLVLH.Origin = Client;
+ClientLVLH.Axes = ObjectReferenced;
+ClientLVLH.XAxis = R;
+ClientLVLH.ZAxis = N;
+ClientLVLH.Primary = Earth;
+ClientLVLH.Secondary = Client;
+
+%---------- Tracking: ISTRAC ground network ------------------------------
+Create GroundStation Bengaluru;
+Bengaluru.Id = 'ISTRAC_BLR';
+Bengaluru.CentralBody = Earth;
+Bengaluru.StateType = Spherical;
+Bengaluru.HorizonReference = Ellipsoid;
+Bengaluru.Location1 = 12.95;
+Bengaluru.Location2 = 77.51;
+Bengaluru.Location3 = 0.9;
+Bengaluru.MinimumElevationAngle = 5;
+
+Create GroundStation Lucknow;
+Lucknow.Id = 'ISTRAC_LKO';
+Lucknow.CentralBody = Earth;
+Lucknow.StateType = Spherical;
+Lucknow.HorizonReference = Ellipsoid;
+Lucknow.Location1 = 26.91;
+Lucknow.Location2 = 80.96;
+Lucknow.Location3 = 0.12;
+Lucknow.MinimumElevationAngle = 5;
+
+Create GroundStation PortBlair;
+PortBlair.Id = 'ISTRAC_PBL';
+PortBlair.CentralBody = Earth;
+PortBlair.StateType = Spherical;
+PortBlair.HorizonReference = Ellipsoid;
+PortBlair.Location1 = 11.64;
+PortBlair.Location2 = 92.71;
+PortBlair.Location3 = 0.01;
+PortBlair.MinimumElevationAngle = 5;
+
+Create GroundStation Mauritius;
+Mauritius.Id = 'ISTRAC_MAU';
+Mauritius.CentralBody = Earth;
+Mauritius.StateType = Spherical;
+Mauritius.HorizonReference = Ellipsoid;
+Mauritius.Location1 = -20.30;
+Mauritius.Location2 = 57.50;
+Mauritius.Location3 = 0.10;
+Mauritius.MinimumElevationAngle = 5;
+
+Create GroundStation Brunei;
+Brunei.Id = 'ISTRAC_BRN';
+Brunei.CentralBody = Earth;
+Brunei.StateType = Spherical;
+Brunei.HorizonReference = Ellipsoid;
+Brunei.Location1 = 4.94;
+Brunei.Location2 = 114.94;
+Brunei.Location3 = 0.05;
+Brunei.MinimumElevationAngle = 5;
+
+Create GroundStation Biak;
+Biak.Id = 'ISTRAC_BIK';
+Biak.CentralBody = Earth;
+Biak.StateType = Spherical;
+Biak.HorizonReference = Ellipsoid;
+Biak.Location1 = -1.18;
+Biak.Location2 = 136.08;
+Biak.Location3 = 0.05;
+Biak.MinimumElevationAngle = 5;
+
+Create GroundStation Svalbard;
+Svalbard.Id = 'KSAT_SVAL';
+Svalbard.CentralBody = Earth;
+Svalbard.StateType = Spherical;
+Svalbard.HorizonReference = Ellipsoid;
+Svalbard.Location1 = 78.23;
+Svalbard.Location2 = 15.40;
+Svalbard.Location3 = 0.50;
+Svalbard.MinimumElevationAngle = 5;
+
+Create ContactLocator ServicerContacts;
+ServicerContacts.Target = Servicer;
+ServicerContacts.Filename = 'DOCK200_Servicer_Contacts.txt';
+ServicerContacts.StepSize = 10;
+ServicerContacts.UseLightTimeDelay = false;   % LEO: light time is ~2 ms; avoids end-of-ephemeris SPICE warnings
+ServicerContacts.UseStellarAberration = false;
+ServicerContacts.WriteReport = true;
+ServicerContacts.RunMode = Automatic;
+ServicerContacts.UseEntireInterval = true;
+ServicerContacts.Observers = {Bengaluru, Lucknow, PortBlair, Mauritius, Brunei, Biak, Svalbard};
+ServicerContacts.OccultingBodies = {Luna};
+ServicerContacts.LightTimeDirection = Transmit;
+
+Create ContactLocator ClientContacts;
+ClientContacts.Target = Client;
+ClientContacts.Filename = 'DOCK200_Client_Contacts.txt';
+ClientContacts.StepSize = 10;
+ClientContacts.UseLightTimeDelay = false;   % LEO: light time is ~2 ms; avoids end-of-ephemeris SPICE warnings
+ClientContacts.UseStellarAberration = false;
+ClientContacts.WriteReport = true;
+ClientContacts.RunMode = Automatic;
+ClientContacts.UseEntireInterval = true;
+ClientContacts.Observers = {Bengaluru, Lucknow, PortBlair, Mauritius, Brunei, Biak, Svalbard};
+ClientContacts.OccultingBodies = {Luna};
+ClientContacts.LightTimeDirection = Transmit;
+
+%---------- Burns (VNB: Element1 = velocity, 2 = normal, 3 = binormal) ----
+Create ImpulsiveBurn TI;
+TI.CoordinateSystem = Local;
+TI.Origin = Earth;
+TI.Axes = VNB;
+TI.DecrementMass = true;
+TI.Tank = {SvcPropTank};
+TI.Isp = 220;
+TI.GravitationalAccel = 9.81;
+
+Create ImpulsiveBurn Brake;
+Brake.CoordinateSystem = Local;
+Brake.Origin = Earth;
+Brake.Axes = VNB;
+Brake.DecrementMass = true;
+Brake.Tank = {SvcPropTank};
+Brake.Isp = 220;
+Brake.GravitationalAccel = 9.81;
+
+% undock: 5 cm/s posigrade -> servicer rises and drifts back along -V-bar
+Create ImpulsiveBurn UndockBurn;
+UndockBurn.CoordinateSystem = Local;
+UndockBurn.Origin = Earth;
+UndockBurn.Axes = VNB;
+UndockBurn.Element1 = 0.00005;
+UndockBurn.Element2 = 0;
+UndockBurn.Element3 = 0;
+UndockBurn.DecrementMass = true;
+UndockBurn.Tank = {SvcPropTank};
+UndockBurn.Isp = 220;
+UndockBurn.GravitationalAccel = 9.81;
+
+% client orbit-raise on the delivered propellant (drag make-up), 2 m/s
+Create ImpulsiveBurn ClientRaise;
+ClientRaise.CoordinateSystem = Local;
+ClientRaise.Origin = Earth;
+ClientRaise.Axes = VNB;
+ClientRaise.Element1 = 0.002;
+ClientRaise.Element2 = 0;
+ClientRaise.Element3 = 0;
+ClientRaise.DecrementMass = true;
+ClientRaise.Tank = {ClientTank};
+ClientRaise.Isp = 220;
+ClientRaise.GravitationalAccel = 9.81;
+
+%---------- Solver --------------------------------------------------------
+Create DifferentialCorrector DC;
+DC.ShowProgress = true;
+DC.ReportStyle = Normal;
+DC.ReportFile = 'DifferentialCorrector_DOCK200.data';
+DC.MaximumIterations = 60;
+DC.DerivativeMethod = ForwardDifference;
+DC.Algorithm = NewtonRaphson;
+
+%---------- Output --------------------------------------------------------
+Create OrbitView EarthView;
+EarthView.SolverIterations = None;
+EarthView.Add = {Servicer, Client, Earth};
+EarthView.CoordinateSystem = EarthMJ2000Eq;
+EarthView.DrawObject = [true true true];
+EarthView.ViewPointReference = Earth;
+EarthView.ViewPointVector = [0 0 30000];
+EarthView.ViewDirection = Earth;
+EarthView.ViewScaleFactor = 1;
+EarthView.ViewUpCoordinateSystem = EarthMJ2000Eq;
+EarthView.ViewUpAxis = Y;
+EarthView.EnableStars = On;
+EarthView.EnableConstellations = Off;
+
+Create GroundTrackPlot GroundTrack;
+GroundTrack.SolverIterations = None;
+GroundTrack.Add = {Servicer, Client};
+GroundTrack.DataCollectFrequency = 1;
+GroundTrack.UpdatePlotFrequency = 50;
+GroundTrack.CentralBody = Earth;
+
+% SolverIterations = Current: the transfer arcs are propagated inside the targeters; 'Current'
+% draws the pass being solved, so each plot ends up showing the converged (flown) arc.
+% Relative motion in ClientLVLH [km]: X = radial (up), Y = along-track (V-bar).
+% RelMotionPlot  : transfer + all hold points (pen down from the transfer burn to the hand-over)
+% CloseRangePlot : the last 5 km (5 km -> 1 km -> 250 m -> 50 m -> 10 m)
+% Phasing (600 km) and the post-undock drift are left out of the plots (they are in
+% DOCK200_RelNav.txt): over hundreds of km the straight LVLH axes bend away from the
+% orbit arc, and after the client's 2 m/s raise the servicer drifts ~500 km/day ahead.
+Create XYPlot RelMotionPlot;
+RelMotionPlot.SolverIterations = Current;
+RelMotionPlot.UpperLeft = [ 0.0 0.0 ];
+RelMotionPlot.Size = [ 0.33 0.33 ];
+RelMotionPlot.XVariable = Servicer.ClientLVLH.Y;
+RelMotionPlot.YVariables = {Servicer.ClientLVLH.X};
+RelMotionPlot.ShowGrid = true;
+
+Create XYPlot CloseRangePlot;
+CloseRangePlot.SolverIterations = Current;
+CloseRangePlot.UpperLeft = [ 0.34 0.0 ];
+CloseRangePlot.Size = [ 0.33 0.33 ];
+CloseRangePlot.XVariable = Servicer.ClientLVLH.Y;
+CloseRangePlot.YVariables = {Servicer.ClientLVLH.X};
+CloseRangePlot.ShowGrid = true;
+
+% out-of-plane offset [km] vs elapsed days (plane match)
+Create XYPlot CrossTrackPlot;
+CrossTrackPlot.SolverIterations = Current;
+CrossTrackPlot.UpperLeft = [ 0.67 0.0 ];
+CrossTrackPlot.Size = [ 0.33 0.33 ];
+CrossTrackPlot.XVariable = Servicer.ElapsedDays;
+CrossTrackPlot.YVariables = {Servicer.ClientLVLH.Z};
+CrossTrackPlot.ShowGrid = true;
+
+% relative position R/V/H-bar [km] vs elapsed days
+Create XYPlot RelPosTimePlot;
+RelPosTimePlot.SolverIterations = Current;
+RelPosTimePlot.UpperLeft = [ 0.0 0.34 ];
+RelPosTimePlot.Size = [ 0.33 0.33 ];
+RelPosTimePlot.XVariable = Servicer.ElapsedDays;
+RelPosTimePlot.YVariables = {Servicer.ClientLVLH.X, Servicer.ClientLVLH.Y, Servicer.ClientLVLH.Z};
+RelPosTimePlot.ShowGrid = true;
+
+% relative velocity [km/s] vs elapsed days (steps = burns)
+Create XYPlot RelVelTimePlot;
+RelVelTimePlot.SolverIterations = Current;
+RelVelTimePlot.UpperLeft = [ 0.34 0.34 ];
+RelVelTimePlot.Size = [ 0.33 0.33 ];
+RelVelTimePlot.XVariable = Servicer.ElapsedDays;
+RelVelTimePlot.YVariables = {Servicer.ClientLVLH.VX, Servicer.ClientLVLH.VY, Servicer.ClientLVLH.VZ};
+RelVelTimePlot.ShowGrid = true;
+
+% altitudes [km] vs elapsed days
+Create XYPlot AltitudePlot;
+AltitudePlot.SolverIterations = Current;
+AltitudePlot.UpperLeft = [ 0.67 0.34 ];
+AltitudePlot.Size = [ 0.33 0.33 ];
+AltitudePlot.XVariable = Servicer.ElapsedDays;
+AltitudePlot.YVariables = {Servicer.Earth.Altitude, Client.Earth.Altitude};
+AltitudePlot.ShowGrid = true;
+
+% propellant [kg] vs elapsed days (burns, transfer)
+Create XYPlot PropellantPlot;
+PropellantPlot.SolverIterations = Current;
+PropellantPlot.UpperLeft = [ 0.0 0.67 ];
+PropellantPlot.Size = [ 0.33 0.33 ];
+PropellantPlot.XVariable = Servicer.ElapsedDays;
+PropellantPlot.YVariables = {Servicer.SvcPropTank.FuelMass, Servicer.SvcXferTank.FuelMass, Client.ClientTank.FuelMass};
+PropellantPlot.ShowGrid = true;
+
+Create ReportFile RelNavRpt;
+RelNavRpt.SolverIterations = Current;
+RelNavRpt.Filename = 'DOCK200_RelNav.txt';
+RelNavRpt.Precision = 15;
+RelNavRpt.WriteHeaders = true;
+RelNavRpt.LeftJustify = On;
+RelNavRpt.FixedWidth = true;
+RelNavRpt.Delimiter = ' ';
+RelNavRpt.ColumnWidth = 24;
+RelNavRpt.Add = {Servicer.UTCModJulian, Servicer.ClientLVLH.X, Servicer.ClientLVLH.Y, Servicer.ClientLVLH.Z, Servicer.ClientLVLH.VX, Servicer.ClientLVLH.VY, Servicer.ClientLVLH.VZ, Servicer.Earth.Altitude, Client.Earth.Altitude, Servicer.SvcPropTank.FuelMass, Servicer.SvcXferTank.FuelMass, Client.ClientTank.FuelMass};
+
+% MuJoCo hand-over: MJD X Y Z [km] VX VY VZ [km/s] SvcMass CliMass SvcXfer CliTank [kg]
+Create ReportFile HandoverRpt;
+HandoverRpt.SolverIterations = Current;
+HandoverRpt.Filename = 'DOCK200_Handover.txt';
+HandoverRpt.Precision = 16;
+HandoverRpt.WriteHeaders = true;
+HandoverRpt.LeftJustify = On;
+HandoverRpt.FixedWidth = true;
+HandoverRpt.Delimiter = ' ';
+HandoverRpt.ColumnWidth = 26;
+
+Create ReportFile MissionSummary;
+MissionSummary.SolverIterations = Current;
+MissionSummary.Filename = 'DOCK200_MissionSummary.txt';
+MissionSummary.Precision = 10;
+MissionSummary.WriteHeaders = true;
+MissionSummary.FixedWidth = true;
+MissionSummary.Delimiter = ' ';
+MissionSummary.ColumnWidth = 24;
+
+%---------- Variables -----------------------------------------------------
+Create Variable ChaserX ChaserY TriggerY LoopCount XferMass XferTime PropAtInjection;
+XferMass = 12;
+XferTime = 3600;
+
+%==========================================================================
+BeginMissionSequence;
+%==========================================================================
+PropAtInjection = Servicer.SvcPropTank.FuelMass;
+Report MissionSummary Servicer.UTCGregorian Servicer.TotalMass Servicer.SvcPropTank.FuelMass Servicer.SvcXferTank.FuelMass Client.TotalMass Client.ClientTank.FuelMass Servicer.ElapsedDays;
+
+PenUp RelMotionPlot;
+PenUp CloseRangePlot;
+PenUp RelPosTimePlot;
+PenUp RelVelTimePlot;
+
+%---- PHASE 1: injection + LEOP (one orbit: checkout, ISTRAC acquisition) -
+Propagate 'P1: LEOP coast' LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 5700};
+
+%---- PHASE 2a: plane match at the client-plane crossing -----------------
+% (a normal burn has no effect half an orbit later, so the injection plane
+%  error is removed here, not by the half-orbit transfer)
+Propagate 'P2a: coast to client-plane crossing' LEOProp(Servicer, Client) {Servicer.ClientLVLH.Z = 0};
+TI.Element1 = 0;
+TI.Element3 = 0;
+Target 'P2a: plane match' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(TI.Element2 = 0, {Perturbation = 1e-7, Lower = -0.01, Upper = 0.01, MaxStep = 0.001, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver TI(Servicer);
+   Achieve DC(Servicer.ClientLVLH.VZ = 0.0, {Tolerance = 1e-7});
+EndTarget;
+
+%---- PHASE 2b: phasing - the lower orbit catches up with the client ------
+% Start the transfer when the in-track lead equals the Hohmann-like advance:
+% Y_start = -5 km - (3*pi/4)*|dX|   (Clohessy-Wiltshire, half-orbit transfer)
+ChaserX = Servicer.ClientLVLH.X;
+ChaserY = Servicer.ClientLVLH.Y;
+TriggerY = -5 + 2.356 * ChaserX;
+LoopCount = 0;
+While ChaserY < TriggerY & LoopCount < 2000
+   Propagate 'P2: phasing 60 s' LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 60};
+   ChaserX = Servicer.ClientLVLH.X;
+   ChaserY = Servicer.ClientLVLH.Y;
+   TriggerY = -5 + 2.356 * ChaserX;
+   LoopCount = LoopCount + 1;
+EndWhile;
+
+PenDown RelMotionPlot;
+PenDown RelPosTimePlot;
+PenDown RelVelTimePlot;
+%---- PHASE 3: in-plane transfer to the 5 km V-bar hold ------------------
+TI.Element2 = 0;
+Target 'P3: transfer burn to 5 km' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(TI.Element1 = 0.0083, {Perturbation = 1e-7, Lower = -0.03, Upper = 0.03, MaxStep = 0.002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element3 = 0, {Perturbation = 1e-7, Lower = -0.03, Upper = 0.03, MaxStep = 0.002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver TI(Servicer);
+   Propagate LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 2830};
+   Achieve DC(Servicer.ClientLVLH.X = 0.0, {Tolerance = 0.005});
+   Achieve DC(Servicer.ClientLVLH.Y = -5.0, {Tolerance = 0.005});
+EndTarget;
+Target 'P3: arrival burn at 5 km' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(Brake.Element1 = 0, {Perturbation = 1e-8, Lower = -0.03, Upper = 0.03, MaxStep = 0.002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element2 = 0, {Perturbation = 1e-8, Lower = -0.03, Upper = 0.03, MaxStep = 0.002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element3 = 0, {Perturbation = 1e-8, Lower = -0.03, Upper = 0.03, MaxStep = 0.002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver Brake(Servicer);
+   Achieve DC(Servicer.ClientLVLH.VX = 0.0, {Tolerance = 1e-8});
+   Achieve DC(Servicer.ClientLVLH.VY = 0.0, {Tolerance = 1e-8});
+   Achieve DC(Servicer.ClientLVLH.VZ = 0.0, {Tolerance = 1e-8});
+EndTarget;
+Propagate 'Hold 5 km: camera acquisition, ISL link-up' LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 5700};
+
+PenDown CloseRangePlot;
+%---- PHASE 4: rendezvous hold points behind the client -------------------
+% 5 km -> 1 km (40 min)
+Target 'P4a: TI to 1 km' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(TI.Element1 = 0, {Perturbation = 1e-9, Lower = -0.005, Upper = 0.005, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element2 = 0, {Perturbation = 1e-9, Lower = -0.005, Upper = 0.005, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element3 = 0, {Perturbation = 1e-9, Lower = -0.005, Upper = 0.005, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver TI(Servicer);
+   Propagate LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 2400};
+   Achieve DC(Servicer.ClientLVLH.X = 0.0, {Tolerance = 0.0005});
+   Achieve DC(Servicer.ClientLVLH.Y = -1.0, {Tolerance = 0.0005});
+   Achieve DC(Servicer.ClientLVLH.Z = 0.0, {Tolerance = 0.0005});
+EndTarget;
+Target 'P4a: brake at 1 km' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(Brake.Element1 = 0, {Perturbation = 1e-9, Lower = -0.005, Upper = 0.005, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element2 = 0, {Perturbation = 1e-9, Lower = -0.005, Upper = 0.005, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element3 = 0, {Perturbation = 1e-9, Lower = -0.005, Upper = 0.005, MaxStep = 0.0005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver Brake(Servicer);
+   Achieve DC(Servicer.ClientLVLH.VX = 0.0, {Tolerance = 1e-9});
+   Achieve DC(Servicer.ClientLVLH.VY = 0.0, {Tolerance = 1e-9});
+   Achieve DC(Servicer.ClientLVLH.VZ = 0.0, {Tolerance = 1e-9});
+EndTarget;
+Propagate 'Hold 1 km: switch to close-range camera' LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 3600};
+
+% 1 km -> 250 m (30 min)
+Target 'P4b: TI to 250 m' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(TI.Element1 = 0, {Perturbation = 1e-9, Lower = -0.002, Upper = 0.002, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element2 = 0, {Perturbation = 1e-9, Lower = -0.002, Upper = 0.002, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element3 = 0, {Perturbation = 1e-9, Lower = -0.002, Upper = 0.002, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver TI(Servicer);
+   Propagate LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 1800};
+   Achieve DC(Servicer.ClientLVLH.X = 0.0, {Tolerance = 0.0002});
+   Achieve DC(Servicer.ClientLVLH.Y = -0.250, {Tolerance = 0.0002});
+   Achieve DC(Servicer.ClientLVLH.Z = 0.0, {Tolerance = 0.0002});
+EndTarget;
+Target 'P4b: brake at 250 m' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(Brake.Element1 = 0, {Perturbation = 1e-9, Lower = -0.002, Upper = 0.002, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element2 = 0, {Perturbation = 1e-9, Lower = -0.002, Upper = 0.002, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element3 = 0, {Perturbation = 1e-9, Lower = -0.002, Upper = 0.002, MaxStep = 0.0002, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver Brake(Servicer);
+   Achieve DC(Servicer.ClientLVLH.VX = 0.0, {Tolerance = 1e-9});
+   Achieve DC(Servicer.ClientLVLH.VY = 0.0, {Tolerance = 1e-9});
+   Achieve DC(Servicer.ClientLVLH.VZ = 0.0, {Tolerance = 1e-9});
+EndTarget;
+Propagate 'Hold 250 m: GO/NO-GO for proximity ops' LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 1800};
+
+% 250 m -> 50 m (25 min)
+Target 'P4c: TI to 50 m' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(TI.Element1 = 0, {Perturbation = 1e-10, Lower = -0.001, Upper = 0.001, MaxStep = 0.0001, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element2 = 0, {Perturbation = 1e-10, Lower = -0.001, Upper = 0.001, MaxStep = 0.0001, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element3 = 0, {Perturbation = 1e-10, Lower = -0.001, Upper = 0.001, MaxStep = 0.0001, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver TI(Servicer);
+   Propagate LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 1500};
+   Achieve DC(Servicer.ClientLVLH.X = 0.0, {Tolerance = 0.0001});
+   Achieve DC(Servicer.ClientLVLH.Y = -0.050, {Tolerance = 0.0001});
+   Achieve DC(Servicer.ClientLVLH.Z = 0.0, {Tolerance = 0.0001});
+EndTarget;
+Target 'P4c: brake at 50 m' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(Brake.Element1 = 0, {Perturbation = 1e-10, Lower = -0.001, Upper = 0.001, MaxStep = 0.0001, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element2 = 0, {Perturbation = 1e-10, Lower = -0.001, Upper = 0.001, MaxStep = 0.0001, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element3 = 0, {Perturbation = 1e-10, Lower = -0.001, Upper = 0.001, MaxStep = 0.0001, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver Brake(Servicer);
+   Achieve DC(Servicer.ClientLVLH.VX = 0.0, {Tolerance = 1e-10});
+   Achieve DC(Servicer.ClientLVLH.VY = 0.0, {Tolerance = 1e-10});
+   Achieve DC(Servicer.ClientLVLH.VZ = 0.0, {Tolerance = 1e-10});
+EndTarget;
+Propagate 'Hold 50 m: ToF + fiducial lock' LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 1200};
+
+% 50 m -> 10 m (15 min) = MuJoCo hand-over (2 m gate and docking run in MuJoCo)
+Target 'P4d: TI to 10 m' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(TI.Element1 = 0, {Perturbation = 1e-10, Lower = -0.0005, Upper = 0.0005, MaxStep = 0.00005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element2 = 0, {Perturbation = 1e-10, Lower = -0.0005, Upper = 0.0005, MaxStep = 0.00005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(TI.Element3 = 0, {Perturbation = 1e-10, Lower = -0.0005, Upper = 0.0005, MaxStep = 0.00005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver TI(Servicer);
+   Propagate LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 900};
+   Achieve DC(Servicer.ClientLVLH.X = 0.0, {Tolerance = 0.00002});
+   Achieve DC(Servicer.ClientLVLH.Y = -0.010, {Tolerance = 0.00002});
+   Achieve DC(Servicer.ClientLVLH.Z = 0.0, {Tolerance = 0.00002});
+EndTarget;
+Target 'P4d: brake at 10 m' DC {SolveMode = Solve, ExitMode = SaveAndContinue, ShowProgressWindow = false};
+   Vary DC(Brake.Element1 = 0, {Perturbation = 1e-10, Lower = -0.0005, Upper = 0.0005, MaxStep = 0.00005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element2 = 0, {Perturbation = 1e-10, Lower = -0.0005, Upper = 0.0005, MaxStep = 0.00005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Vary DC(Brake.Element3 = 0, {Perturbation = 1e-10, Lower = -0.0005, Upper = 0.0005, MaxStep = 0.00005, AdditiveScaleFactor = 0.0, MultiplicativeScaleFactor = 1.0});
+   Maneuver Brake(Servicer);
+   Achieve DC(Servicer.ClientLVLH.VX = 0.0, {Tolerance = 1e-10});
+   Achieve DC(Servicer.ClientLVLH.VY = 0.0, {Tolerance = 1e-10});
+   Achieve DC(Servicer.ClientLVLH.VZ = 0.0, {Tolerance = 1e-10});
+EndTarget;
+
+PenUp RelMotionPlot;
+PenUp CloseRangePlot;
+PenUp RelPosTimePlot;
+PenUp RelVelTimePlot;
+PenUp CrossTrackPlot;
+%---- PHASE 5: hand-over to MuJoCo ----------------------------------------
+Report HandoverRpt Servicer.UTCModJulian Servicer.ClientLVLH.X Servicer.ClientLVLH.Y Servicer.ClientLVLH.Z Servicer.ClientLVLH.VX Servicer.ClientLVLH.VY Servicer.ClientLVLH.VZ Servicer.TotalMass Client.TotalMass Servicer.SvcXferTank.FuelMass Client.ClientTank.FuelMass;
+Report MissionSummary Servicer.UTCGregorian Servicer.TotalMass Servicer.SvcPropTank.FuelMass Servicer.SvcXferTank.FuelMass Client.TotalMass Client.ClientTank.FuelMass Servicer.ElapsedDays;
+
+%---- PHASE 6: docked (GMAT co-locates the two; contact physics in MuJoCo) -
+Servicer.X = Client.EarthMJ2000Eq.X;
+Servicer.Y = Client.EarthMJ2000Eq.Y;
+Servicer.Z = Client.EarthMJ2000Eq.Z;
+Servicer.VX = Client.EarthMJ2000Eq.VX;
+Servicer.VY = Client.EarthMJ2000Eq.VY;
+Servicer.VZ = Client.EarthMJ2000Eq.VZ;
+Propagate 'P6: docked - leak check + propellant transfer' LEOProp(Servicer, Client) {Servicer.ElapsedSecs = XferTime};
+Servicer.SvcXferTank.FuelMass = Servicer.SvcXferTank.FuelMass - XferMass;
+Client.ClientTank.FuelMass = Client.ClientTank.FuelMass + XferMass;
+Report MissionSummary Servicer.UTCGregorian Servicer.TotalMass Servicer.SvcPropTank.FuelMass Servicer.SvcXferTank.FuelMass Client.TotalMass Client.ClientTank.FuelMass Servicer.ElapsedDays;
+
+Maneuver 'Undock / servicer retreat' UndockBurn(Servicer);
+Propagate 'Post-undock coast (1 orbit)' LEOProp(Servicer, Client) {Servicer.ElapsedSecs = 5700};
+
+%---- PHASE 7: client orbit raise on the delivered propellant -------------
+Maneuver 'Client test burn (2 m/s)' ClientRaise(Client);
+Propagate 'Post-burn coast 1 day' LEOProp(Servicer, Client) {Servicer.ElapsedDays = 1};
+Report MissionSummary Servicer.UTCGregorian Servicer.TotalMass Servicer.SvcPropTank.FuelMass Servicer.SvcXferTank.FuelMass Client.TotalMass Client.ClientTank.FuelMass Servicer.ElapsedDays;

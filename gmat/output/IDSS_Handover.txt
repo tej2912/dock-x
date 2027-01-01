@@ -1,0 +1,2 @@
+Dragon.UTCModJulian          Dragon.ISSLVLH.X             Dragon.ISSLVLH.Y             Dragon.ISSLVLH.Z             Dragon.ISSLVLH.VX            Dragon.ISSLVLH.VY            Dragon.ISSLVLH.VZ            Dragon.TotalMass             ISS.TotalMass                
+31480.21833440219            3.032542239570987e-07        0.01999933581777481          6.338418167411985e-08        -3.028872545975765e-12       -3.358614709284902e-12       3.067290338550337e-12        11686.67858261051            420000                       

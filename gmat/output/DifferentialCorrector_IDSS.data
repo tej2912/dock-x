@@ -1,0 +1,79 @@
+********************************************************
+*** Targeter Text File
+*** 
+*** Using Differential Correction
+***
+*** 3 variables
+*** 3 goals
+***
+*** Variables:
+***    Brake.Element1
+***    Brake.Element2
+***    Brake.Element3
+***    
+*** Goals:
+***    Dragon.ISSLVLH.VX
+***    Dragon.ISSLVLH.VY
+***    Dragon.ISSLVLH.VZ
+***    
+*** SolverMode:  Solve
+***    
+********************************************************
+
+Iteration 1
+Running Nominal Pass
+Variables:
+   Brake.Element1 = 0
+   Brake.Element2 = 0
+   Brake.Element3 = 0
+   
+Goals and achieved values:
+   Dragon.ISSLVLH.VX  Desired: 0 Achieved: -0.0001783413608271267
+   Tolerance: 1e-08
+   Dragon.ISSLVLH.VY  Desired: 0 Achieved: -0.0001612601973392485
+   Tolerance: 1e-08
+   Dragon.ISSLVLH.VZ  Desired: 0 Achieved: -7.274619936374193e-08
+   Tolerance: 1e-08
+   
+********************************************************
+
+
+Jacobian (Sensitivity matrix):
+   0.0004288094402130072   0.9999999034024897   -1.574261554448952e-08
+   -1.403228661739364e-08   9.920449878242366e-09   1.00000001441124
+   0.9999999188821861   -0.0004287795541801226   -1.155759515869548e-08
+
+
+Inverse Jacobian:
+   0.0004287795515432692   1.1564343916165e-08   0.9999998972530862
+   0.9999999127327824   1.573765793799638e-08   -0.0004288094375758638
+   -9.914432112070118e-09   0.9999999855887607   1.403653895586836e-08
+
+
+New scaled variable estimates:
+   Brake.Element1 = 0.0001613366523945156
+   Brake.Element2 = 7.275079857403486e-08
+   Brake.Element3 = 0.0001782721926095989
+   
+Iteration 2
+Running Nominal Pass
+Variables:
+   Brake.Element1 = 0.0001613366523945156
+   Brake.Element2 = 7.275079857403486e-08
+   Brake.Element3 = 0.0001782721926095989
+   
+Goals and achieved values:
+   Dragon.ISSLVLH.VX  Desired: 0 Achieved: -3.028872545975765e-12
+   Tolerance: 1e-08
+   Dragon.ISSLVLH.VY  Desired: 0 Achieved: -3.358614709284902e-12
+   Tolerance: 1e-08
+   Dragon.ISSLVLH.VZ  Desired: 0 Achieved: 3.067290338550337e-12
+   Tolerance: 1e-08
+   
+********************************************************
+
+
+********************************************************
+*** Targeting Completed in 2 iterations
+********************************************************
+

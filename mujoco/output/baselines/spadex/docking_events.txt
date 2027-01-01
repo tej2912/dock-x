@@ -1,0 +1,11 @@
+t=   19.90s  [APPROACH     ] -> APPROACH (rel-nav locked, range 14.5 m)
+t=  315.70s  [GATE         ] -> GATE (3 m hold point)
+t=  335.70s  [FINAL        ] -> FINAL (GO: lateral 5.3 mm)
+t=  619.88s  [FINAL        ] first contact: v_close=9.7 mm/s  lat=5.0 mm  ang=0.01 deg  lat_rate=0.1 mm/s  ang_rate=0.006 deg/s
+t=  633.80s  [CONTACT      ] -> CONTACT (thrusters inhibited, free drift to contact)
+t=  639.55s  [SOFT_CAPTURE ] -> SOFT_CAPTURE (latches closed: lateral 4.2 mm, tilt 0.03 deg)
+t=  645.50s  [RETRACT      ] -> RETRACT (loads attenuated, dv=0.04 mm/s; retracting ring)
+t=  675.60s  [HARD_CAPTURE ] -> HARD_CAPTURE (structural hooks closed, interface sealed)
+t=  680.70s  [MATED        ] -> MATED (power transfer demo)
+t=  710.70s  [UNDOCK       ] -> UNDOCK (hooks + latches released, ring push-off)
+t= 1315.50s  [DONE         ] -> DONE (chaser at 15 m)

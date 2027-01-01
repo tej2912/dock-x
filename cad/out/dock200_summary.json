@@ -1,0 +1,388 @@
+{
+ "petal_tip_inner_radius_mm": 55.99,
+ "petal_keepout": {
+  "r_mm": [
+   53.0,
+   69.5
+  ],
+  "z_mm": [
+   -41.6042,
+   0
+  ]
+ },
+ "stewart_leg_joint_to_joint_mm": {
+  "retracted": 60.4,
+  "extended": 90.6,
+  "stroke": 30.2
+ },
+ "machined_parts": [
+  {
+   "side": "active",
+   "item": "structure",
+   "mass_g": 584.4,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "active",
+   "item": "capture_ring",
+   "mass_g": 119.0,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "active",
+   "item": "hooks",
+   "mass_g": 84.5,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "active",
+   "item": "pedestal",
+   "mass_g": 107.5,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "active",
+   "item": "pcb",
+   "mass_g": 47.8,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "active",
+   "item": "standoffs",
+   "mass_g": 3.7,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "passive",
+   "item": "structure",
+   "mass_g": 584.4,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "passive",
+   "item": "capture_ring",
+   "mass_g": 116.1,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "passive",
+   "item": "posts",
+   "mass_g": 29.3,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "passive",
+   "item": "strikers",
+   "mass_g": 11.2,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "passive",
+   "item": "pedestal",
+   "mass_g": 108.8,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "passive",
+   "item": "pads",
+   "mass_g": 5.7,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "passive",
+   "item": "pcb",
+   "mass_g": 11.9,
+   "basis": "CAD volume x density"
+  },
+  {
+   "side": "passive",
+   "item": "standoffs",
+   "mass_g": 3.7,
+   "basis": "CAD volume x density"
+  }
+ ],
+ "purchased": [
+  {
+   "ref": "A1",
+   "part": "Power board: TPS54560 + TPS62133 bucks, 4x TPS25982 eFuse, INA226, TPS3823",
+   "qty": 1,
+   "mass_g": 14,
+   "where": "pedestal",
+   "note": ""
+  },
+  {
+   "ref": "A2",
+   "part": "Controller: STM32H743, ICM-42688-P IMU, MB85RS FRAM, TCAN1042, ISO3082, microSD",
+   "qty": 1,
+   "mass_g": 12,
+   "where": "pedestal",
+   "note": ""
+  },
+  {
+   "ref": "A3",
+   "part": "Motor drivers: 6x TMC5160, 3x DRV8833, 1x DRV8874",
+   "qty": 1,
+   "mass_g": 16,
+   "where": "pedestal",
+   "note": ""
+  },
+  {
+   "ref": "A4",
+   "part": "Fluid I/O: 4x DRV8876 valve drivers, 2x ADS1220, MAX31865",
+   "qty": 1,
+   "mass_g": 10,
+   "where": "pedestal",
+   "note": ""
+  },
+  {
+   "ref": "A-SO",
+   "part": "M3 standoffs (4)",
+   "qty": 4,
+   "mass_g": 1.5,
+   "where": "pedestal",
+   "note": ""
+  },
+  {
+   "ref": "V1,V2",
+   "part": "Lee LHDA-series solenoid isolation valve",
+   "qty": 2,
+   "mass_g": 4.5,
+   "where": "pedestal bay",
+   "note": ""
+  },
+  {
+   "ref": "P1",
+   "part": "Pressure transducer 0-20 bar (TE M3200-class)",
+   "qty": 1,
+   "mass_g": 12,
+   "where": "pedestal bay",
+   "note": ""
+  },
+  {
+   "ref": "F1",
+   "part": "Liquid flow sensor (Sensirion SLF3S-1300F)",
+   "qty": 1,
+   "mass_g": 8,
+   "where": "pedestal bay",
+   "note": ""
+  },
+  {
+   "ref": "RT1",
+   "part": "PT1000 RTD on the propellant line (read by the MAX31865 on A4)",
+   "qty": 1,
+   "mass_g": 0.5,
+   "where": "pedestal bay",
+   "note": ""
+  },
+  {
+   "ref": "T-A",
+   "part": "1/8 in stainless tubing + fittings (active)",
+   "qty": 1,
+   "mass_g": 6,
+   "where": "pedestal bay",
+   "note": ""
+  },
+  {
+   "ref": "J1",
+   "part": "Micro-D 31-pin bulkhead connector (bus harness)",
+   "qty": 1,
+   "mass_g": 15,
+   "where": "flange",
+   "note": ""
+  },
+  {
+   "ref": "M-H",
+   "part": "Gearmotor 12 mm, 298:1 + encoder (hook gang drive)",
+   "qty": 1,
+   "mass_g": 25,
+   "where": "outside wall",
+   "note": ""
+  },
+  {
+   "ref": "R-H",
+   "part": "Hook linkage ring + 6 push-rods (Ti/Al)",
+   "qty": 1,
+   "mass_g": 30,
+   "where": "outside wall",
+   "note": ""
+  },
+  {
+   "ref": "H-H1..6",
+   "part": "DRV5032 Hall switch: hook closed",
+   "qty": 6,
+   "mass_g": 0.5,
+   "where": "hook housings",
+   "note": ""
+  },
+  {
+   "ref": "MAG-H1..6",
+   "part": "NdFeB magnet in each hook finger (for the hook-closed Hall switch)",
+   "qty": 6,
+   "mass_g": 0.5,
+   "where": "hooks",
+   "note": ""
+  },
+  {
+   "ref": "BW1",
+   "part": "Nichrome burn-wire release (contingency hook release, driven by A4)",
+   "qty": 1,
+   "mass_g": 0.5,
+   "where": "hook linkage",
+   "note": ""
+  },
+  {
+   "ref": "CAM1",
+   "part": "Global-shutter camera (OV9281) + M12 lens, AprilTag/IR-LED pose",
+   "qty": 1,
+   "mass_g": 18,
+   "where": "outboard 45 deg",
+   "note": ""
+  },
+  {
+   "ref": "LED1,2",
+   "part": "850 nm IR illuminator LEDs",
+   "qty": 2,
+   "mass_g": 1,
+   "where": "outboard 45 deg",
+   "note": ""
+  },
+  {
+   "ref": "TOF1..3",
+   "part": "VL53L5CX 8x8 multizone ToF on breakout",
+   "qty": 3,
+   "mass_g": 2,
+   "where": "outboard 135/225/315 deg",
+   "note": ""
+  },
+  {
+   "ref": "M-L1..6",
+   "part": "Micro metal gearmotor 1000:1 + magnetic encoder (latch drive)",
+   "qty": 6,
+   "mass_g": 10,
+   "where": "under capture ring",
+   "note": ""
+  },
+  {
+   "ref": "H-L1..6",
+   "part": "DRV5032 Hall switch: latch closed",
+   "qty": 6,
+   "mass_g": 0.5,
+   "where": "latch housing",
+   "note": ""
+  },
+  {
+   "ref": "LC1..6",
+   "part": "Miniature tension/compression load cell 50 N (leg force)",
+   "qty": 6,
+   "mass_g": 6,
+   "where": "Stewart legs",
+   "note": ""
+  },
+  {
+   "ref": "B1",
+   "part": "Target controller: STM32G474, TCAN1042, DRV8876 valve driver, ADS1220, LED driver, buck",
+   "qty": 1,
+   "mass_g": 12,
+   "where": "pedestal",
+   "note": ""
+  },
+  {
+   "ref": "V3",
+   "part": "Lee LHDA-series solenoid isolation valve (target)",
+   "qty": 1,
+   "mass_g": 4.5,
+   "where": "pedestal bay",
+   "note": ""
+  },
+  {
+   "ref": "P2",
+   "part": "Pressure transducer 0-20 bar (target)",
+   "qty": 1,
+   "mass_g": 12,
+   "where": "pedestal bay",
+   "note": ""
+  },
+  {
+   "ref": "T-P",
+   "part": "1/8 in stainless tubing + fittings (passive)",
+   "qty": 1,
+   "mass_g": 6,
+   "where": "pedestal bay",
+   "note": ""
+  },
+  {
+   "ref": "J2",
+   "part": "Micro-D 31-pin bulkhead connector (bus harness)",
+   "qty": 1,
+   "mass_g": 15,
+   "where": "flange",
+   "note": ""
+  },
+  {
+   "ref": "FID1..4",
+   "part": "850 nm IR LED fiducials on brackets (asymmetric 0/20/120/240 deg)",
+   "qty": 4,
+   "mass_g": 2,
+   "where": "target outboard",
+   "note": ""
+  },
+  {
+   "ref": "MAG-L1..6",
+   "part": "NdFeB magnets in the target capture ring at the 6 latch positions (latch-closed Hall switches)",
+   "qty": 6,
+   "mass_g": 0.5,
+   "where": "target capture ring",
+   "note": ""
+  },
+  {
+   "ref": "ACT1..6",
+   "part": "Linear actuator, joint-to-joint 60->91 mm, stroke >= 30 mm, with encoder (Actuonix L12-30 class)",
+   "qty": 6,
+   "mass_g": 34,
+   "where": "Stewart legs",
+   "note": ""
+  },
+  {
+   "ref": "BJ1..12",
+   "part": "Miniature ball joints / rod ends (M3)",
+   "qty": 12,
+   "mass_g": 2,
+   "where": "Stewart legs",
+   "note": ""
+  },
+  {
+   "ref": "QD-M",
+   "part": "Dry-break coupling, male half (Staubli SPT / CPC NS4 class)",
+   "qty": 1,
+   "mass_g": 60,
+   "where": "active pedestal",
+   "note": ""
+  },
+  {
+   "ref": "QD-F",
+   "part": "Dry-break coupling, female half",
+   "qty": 1,
+   "mass_g": 60,
+   "where": "passive pedestal",
+   "note": ""
+  },
+  {
+   "ref": "ACT-F",
+   "part": "Coupling drive: Actuonix L12-10 micro linear actuator",
+   "qty": 1,
+   "mass_g": 28,
+   "where": "active pedestal",
+   "note": ""
+  },
+  {
+   "ref": "POGO",
+   "part": "Mill-Max spring pogo pins (power/data across interface)",
+   "qty": 3,
+   "mass_g": 1,
+   "where": "active pedestal top",
+   "note": ""
+  }
+ ],
+ "mass_machined_g": 1818.0,
+ "mass_purchased_g": 734.5
+}

@@ -1,0 +1,52 @@
+{
+  "slotted (optimised)": {
+    "n": 72,
+    "soft": 44,
+    "hard": 44,
+    "mean_slip_deg": 0.6198470542797392,
+    "max_slip_deg": 0.8127671151523217,
+    "mean_peak_N": 8.679091863584855,
+    "max_peak_N": 41.638657452213806
+  },
+  "plain petals (same design)": {
+    "n": 72,
+    "soft": 42,
+    "hard": 9,
+    "mean_slip_deg": 16.385401257589567,
+    "max_slip_deg": 17.852127187385445,
+    "mean_peak_N": 17.64803171066612,
+    "max_peak_N": 71.13416446007275
+  },
+  "nominal_seeds": [
+    {
+      "seed": 1,
+      "success": true,
+      "peak": "12.7 N",
+      "latch_lateral": "0.3 mm"
+    },
+    {
+      "seed": 2,
+      "success": true,
+      "peak": "12.6 N",
+      "latch_lateral": "0.3 mm"
+    },
+    {
+      "seed": 3,
+      "success": true,
+      "peak": "12.7 N",
+      "latch_lateral": "0.3 mm"
+    },
+    {
+      "seed": 4,
+      "success": true,
+      "peak": "12.5 N",
+      "latch_lateral": "0.2 mm"
+    },
+    {
+      "seed": 5,
+      "success": true,
+      "peak": "12.7 N",
+      "latch_lateral": "0.3 mm"
+    }
+  ]
+}

@@ -1,0 +1,479 @@
+<mujoco model="dock200_mission_cad">
+  <compiler angle="degree" autolimits="true"/>
+  <option timestep="0.001" gravity="0 0 0" integrator="implicitfast" cone="elliptic" impratio="5"/>
+  <size memory="32M"/>
+  <visual>
+    <global offwidth="1600" offheight="900" fovy="40"/>
+    <map znear="0.002" zfar="120"/>
+    <quality shadowsize="4096"/>
+    <headlight ambient="0.25 0.25 0.25" diffuse="0.7 0.7 0.7" specular="0.2 0.2 0.2"/>
+  </visual>
+  <asset>
+    <texture name="space" type="skybox" builtin="gradient" rgb1="0 0 0.03" rgb2="0 0 0" width="512" height="512" mark="random" markrgb="1 1 1" random="0.002"/>
+    <material name="white" rgba="0.92 0.92 0.92 1"/>
+    <material name="metal" rgba="0.62 0.62 0.68 1" specular="0.9"/>
+    <material name="solar" rgba="0.08 0.12 0.42 1" specular="0.7"/>
+    <material name="mli_gold" rgba="0.85 0.65 0.18 1" specular="0.8"/>
+    <material name="mli_silver" rgba="0.75 0.75 0.78 1" specular="0.8"/>
+    <material name="ring" rgba="0.75 0.75 0.80 1" specular="0.9"/>
+    <material name="petal" rgba="0.95 0.55 0.10 1" specular="0.6"/>
+    <material name="latch" rgba="0.9 0.1 0.1 1"/>
+    <material name="hatch" rgba="0.35 0.35 0.38 1"/>
+    <mesh name="cad_a_structure" file="B:\Docking\cad\out\stl\active_structure.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_pedestal" file="B:\Docking\cad\out\stl\active_pedestal.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_pcb" file="B:\Docking\cad\out\stl\active_pcb.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_ics" file="B:\Docking\cad\out\stl\active_ics.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_standoffs" file="B:\Docking\cad\out\stl\active_standoffs.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_fluid_bay" file="B:\Docking\cad\out\stl\active_fluid_bay.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_harness" file="B:\Docking\cad\out\stl\active_harness.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_hooks" file="B:\Docking\cad\out\stl\active_hooks.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_sensors" file="B:\Docking\cad\out\stl\active_sensors.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_capture_ring" file="B:\Docking\cad\out\stl\active_capture_ring.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_latches" file="B:\Docking\cad\out\stl\active_latches.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_hook_drive" file="B:\Docking\cad\out\stl\active_hook_drive.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_a_fuel_ext" file="B:\Docking\cad\out\stl\active_fuel_ext.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_structure" file="B:\Docking\cad\out\stl\passive_structure.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_capture_ring" file="B:\Docking\cad\out\stl\passive_capture_ring.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_posts" file="B:\Docking\cad\out\stl\passive_posts.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_strikers" file="B:\Docking\cad\out\stl\passive_strikers.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_pedestal" file="B:\Docking\cad\out\stl\passive_pedestal.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_pads" file="B:\Docking\cad\out\stl\passive_pads.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_fuel" file="B:\Docking\cad\out\stl\passive_fuel.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_pcb" file="B:\Docking\cad\out\stl\passive_pcb.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_ics" file="B:\Docking\cad\out\stl\passive_ics.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_standoffs" file="B:\Docking\cad\out\stl\passive_standoffs.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_fluid_bay" file="B:\Docking\cad\out\stl\passive_fluid_bay.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_harness" file="B:\Docking\cad\out\stl\passive_harness.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+    <mesh name="cad_p_fiducials" file="B:\Docking\cad\out\stl\passive_fiducials.stl" scale="0.001 0.001 0.001" inertia="exact"/>
+  </asset>
+  <default>
+    <geom contype="0" conaffinity="0" condim="3" friction="0.2 0.005 0.0001"
+          solref="0.01 1" solimp="0.95 0.99 0.001" margin="0.001" density="0"/>
+    <default class="visual"><geom contype="0" conaffinity="0" group="1"/></default>
+    <default class="cad"><geom contype="0" conaffinity="0" group="1"/></default>
+    <default class="lump"><geom type="sphere" size="0.003" contype="0" conaffinity="0" group="5"/></default>
+    <default class="bus_col"><geom contype="1" conaffinity="1" group="2"/></default>
+    <default class="dock_col"><geom contype="2" conaffinity="2" group="3" gap="0.001"/></default>
+    <site size="0.02" rgba="1 0 0 1" group="4"/>
+  </default>
+
+  <worldbody>
+    <light name="sun" directional="true" pos="0 0 50" dir="0.3 0.5 -1" diffuse="0.9 0.9 0.85" castshadow="true"/>
+
+    <!-- ================= CLIENT (passive Dock X half) ================= -->
+    <body name="target" pos="0 0 0" quat="-0.00049256 -0.00073884 0.0024628 0.999997">
+      <freejoint name="target_free"/>
+      <inertial pos="0 0 0" mass="119.0120" diaginertia="6 5 6"/>
+      <geom class="bus_col" type="box" size="0.25 0.25 0.25" material="mli_gold"/>
+      <geom class="visual" type="capsule" size="0.015" fromto="0 0 -0.25 0 0 -0.450" material="metal"/>
+      <geom class="visual" type="box" size="0.01 0.237 0.300" pos="0 0 -0.750" material="solar"/>
+      <geom class="visual" type="capsule" size="0.015" fromto="0 0 0.25 0 0 0.450" material="metal"/>
+      <geom class="visual" type="box" size="0.01 0.237 0.300" pos="0 0 0.750" material="solar"/>
+      <geom class="visual" type="cylinder" size="0.075 0.04" pos="-0.290 0 0.100" euler="0 90 0" material="white"/>
+      <geom class="visual" type="box" size="0.04 0.03 0.04" pos="0.163 0.280 0.163" material="metal"/>
+      <site name="tgt_cm" pos="0 0 0"/>
+      <camera name="side_cam" pos="0.75 0.410 0.30" mode="targetbody" target="tgt_port" fovy="35"/>
+      <body name="tgt_tank" pos="0 0 0">
+        <inertial pos="0 0 0" mass="2.0" diaginertia="0.018 0.018 0.018"/>
+      </body>
+      <body name="tgt_port" pos="0 0.31 0" euler="-90 0 0">
+        <geom name="p_structure" class="cad" type="mesh" mesh="cad_p_structure" euler="0 0 150.0" rgba="0.80 0.80 0.84 1" mass="0.58440"/>
+          <geom name="p_capture_ring" class="cad" type="mesh" mesh="cad_p_capture_ring" euler="0 0 150.0" rgba="0.95 0.55 0.10 1" mass="0.11100"/>
+          <geom name="p_posts" class="cad" type="mesh" mesh="cad_p_posts" euler="0 0 150.0" rgba="0.40 0.40 0.45 1" mass="0.02930"/>
+          <geom name="p_strikers" class="cad" type="mesh" mesh="cad_p_strikers" euler="0 0 150.0" rgba="0.10 0.35 0.80 1" mass="0.01570"/>
+          <geom name="p_pedestal" class="cad" type="mesh" mesh="cad_p_pedestal" euler="0 0 150.0" rgba="0.55 0.55 0.60 1" mass="0.10880"/>
+          <geom name="p_pads" class="cad" type="mesh" mesh="cad_p_pads" euler="0 0 150.0" rgba="0.90 0.75 0.20 1" mass="0.00570"/>
+          <geom name="p_fuel" class="cad" type="mesh" mesh="cad_p_fuel" euler="0 0 150.0" rgba="0.10 0.70 0.30 1" mass="0.06000"/>
+          <geom name="p_pcb" class="cad" type="mesh" mesh="cad_p_pcb" euler="0 0 150.0" rgba="0.05 0.45 0.15 1" mass="0.01190"/>
+          <geom name="p_ics" class="cad" type="mesh" mesh="cad_p_ics" euler="0 0 150.0" rgba="0.10 0.10 0.10 1" mass="0.01200"/>
+          <geom name="p_standoffs" class="cad" type="mesh" mesh="cad_p_standoffs" euler="0 0 150.0" rgba="0.75 0.70 0.40 1" mass="0.00370"/>
+          <geom name="p_fluid_bay" class="cad" type="mesh" mesh="cad_p_fluid_bay" euler="0 0 150.0" rgba="0.30 0.60 0.85 1" mass="0.02250"/>
+          <geom name="p_harness" class="cad" type="mesh" mesh="cad_p_harness" euler="0 0 150.0" rgba="0.90 0.90 0.20 1" mass="0.01500"/>
+          <geom name="p_fiducials" class="cad" type="mesh" mesh="cad_p_fiducials" euler="0 0 150.0" rgba="0.95 0.20 0.60 1" mass="0.00800"/>
+        <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.07500 0.00000 0 0.07356 0.01463 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.07356 0.01463 0 0.06929 0.02870 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.06929 0.02870 0 0.06236 0.04167 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.06236 0.04167 0 0.05303 0.05303 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.05303 0.05303 0 0.04167 0.06236 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.04167 0.06236 0 0.02870 0.06929 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.02870 0.06929 0 0.01463 0.07356 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.01463 0.07356 0 0.00000 0.07500 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.00000 0.07500 0 -0.01463 0.07356 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.01463 0.07356 0 -0.02870 0.06929 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.02870 0.06929 0 -0.04167 0.06236 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.04167 0.06236 0 -0.05303 0.05303 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.05303 0.05303 0 -0.06236 0.04167 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.06236 0.04167 0 -0.06929 0.02870 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.06929 0.02870 0 -0.07356 0.01463 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.07356 0.01463 0 -0.07500 0.00000 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.07500 0.00000 0 -0.07356 -0.01463 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.07356 -0.01463 0 -0.06929 -0.02870 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.06929 -0.02870 0 -0.06236 -0.04167 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.06236 -0.04167 0 -0.05303 -0.05303 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.05303 -0.05303 0 -0.04167 -0.06236 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.04167 -0.06236 0 -0.02870 -0.06929 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.02870 -0.06929 0 -0.01463 -0.07356 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.01463 -0.07356 0 -0.00000 -0.07500 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.00000 -0.07500 0 0.01463 -0.07356 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.01463 -0.07356 0 0.02870 -0.06929 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.02870 -0.06929 0 0.04167 -0.06236 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.04167 -0.06236 0 0.05303 -0.05303 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.05303 -0.05303 0 0.06236 -0.04167 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.06236 -0.04167 0 0.06929 -0.02870 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.06929 -0.02870 0 0.07356 -0.01463 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.07356 -0.01463 0 0.07500 -0.00000 0"/>
+          <geom class="dock_col" type="capsule" size="0.002" material="latch" fromto="-0.06149 0.03550 0 -0.04970 0.02870 0"/>
+          <geom class="dock_col" type="capsule" size="0.002" material="latch" fromto="-0.00000 -0.07100 0 -0.00000 -0.05739 0"/>
+          <geom class="dock_col" type="capsule" size="0.002" material="latch" fromto="0.06149 0.03550 0 0.04970 0.02870 0"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="0.0159933 0.0641557 0.0035" xyaxes="-0.970304 0.241887 0 -0.234619 -0.94115 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="4.04863e-18 0.0661191 0.0035" xyaxes="-1 6.12323e-17 0 -5.93925e-17 -0.969953 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="-0.0159933 0.0641557 0.0035" xyaxes="-0.970304 -0.241887 0 0.234619 -0.94115 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.018258 0.0624364 0.00888279" xyaxes="-0.959804 0.280672 0 -0.272238 -0.930965 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.00782304 0.0645791 0.00888279" xyaxes="-0.992742 0.12026 0 -0.116646 -0.962914 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.00782304 0.0645791 0.00888279" xyaxes="-0.992742 -0.12026 0 0.116646 -0.962914 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.018258 0.0624364 0.00888279" xyaxes="-0.959804 -0.280672 0 0.272238 -0.930965 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.0181758 0.0614951 0.0126484" xyaxes="-0.958989 0.283444 0 -0.274928 -0.930174 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.00826327 0.0635903 0.0126484" xyaxes="-0.991663 0.128862 0 -0.12499 -0.961866 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.00826327 0.0635903 0.0126484" xyaxes="-0.991663 -0.128862 0 0.12499 -0.961866 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.0181758 0.0614951 0.0126484" xyaxes="-0.958989 -0.283444 0 0.274928 -0.930174 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0184055 0.0604833 0.016414" xyaxes="-0.956685 0.291126 0 -0.282379 -0.927939 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0096528 0.0624805 0.016414" xyaxes="-0.988275 0.152682 0 -0.148094 -0.958581 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0096528 0.0624805 0.016414" xyaxes="-0.988275 -0.152682 0 0.148094 -0.958581 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0184055 0.0604833 0.016414" xyaxes="-0.956685 -0.291126 0 0.282379 -0.927939 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.0186334 0.0594633 0.0201796" xyaxes="-0.954246 0.299023 0 -0.290038 -0.925574 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.011038 0.061329 0.0201796" xyaxes="-0.984187 0.177135 0 -0.171812 -0.954615 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.011038 0.061329 0.0201796" xyaxes="-0.984187 -0.177135 0 0.171812 -0.954615 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.0186334 0.0594633 0.0201796" xyaxes="-0.954246 -0.299023 0 0.290038 -0.925574 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0188593 0.0584347 0.0239451" xyaxes="-0.951664 0.307142 0 -0.297913 -0.923069 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0124175 0.0601339 0.0239451" xyaxes="-0.979338 0.20223 0 -0.196154 -0.949912 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0124175 0.0601339 0.0239451" xyaxes="-0.979338 -0.20223 0 0.196154 -0.949912 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0188593 0.0584347 0.0239451" xyaxes="-0.951664 -0.307142 0 0.297913 -0.923069 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.019083 0.0573971 0.0277107" xyaxes="-0.948928 0.315493 0 -0.306014 -0.920416 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.0137895 0.0588934 0.0277107" xyaxes="-0.973667 0.227977 0 -0.221127 -0.944411 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.0137895 0.0588934 0.0277107" xyaxes="-0.973667 -0.227977 0 0.221127 -0.944411 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.019083 0.0573971 0.0277107" xyaxes="-0.948928 -0.315493 0 0.306014 -0.920416 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.0193042 0.0563501 0.0314763" xyaxes="-0.946028 0.324086 0 -0.314348 -0.917603 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.0151521 0.0576056 0.0314763" xyaxes="-0.967105 0.254379 0 -0.246736 -0.938046 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.0151521 0.0576056 0.0314763" xyaxes="-0.967105 -0.254379 0 0.246736 -0.938046 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.0193042 0.0563501 0.0314763" xyaxes="-0.946028 -0.324086 0 0.314348 -0.917603 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0195225 0.0552935 0.0352419" xyaxes="-0.942952 0.332929 0 -0.322926 -0.914619 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0165033 0.0562684 0.0352419" xyaxes="-0.959578 0.281441 0 -0.272985 -0.930746 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0165033 0.0562684 0.0352419" xyaxes="-0.959578 -0.281441 0 0.272985 -0.930746 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0195225 0.0552935 0.0352419" xyaxes="-0.942952 -0.332929 0 0.322926 -0.914619 -0.243292" material="petal"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.00399753 0.0656226 0.007 0.00399741 0.0640669 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.00399741 0.0640669 0.0131904 0.0163052 0.0558569 0.0371247"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.00399753 0.0656226 0.007 -0.00399741 0.0640669 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.00399741 0.0640669 0.0131904 -0.0163052 0.0558569 0.0371247"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="-0.0635571 -0.0182272 0.0035" xyaxes="0.275672 -0.961252 0 0.932369 0.267389 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="-0.0572608 -0.0330596 0.0035" xyaxes="0.5 -0.866025 0 0.840004 0.484977 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="-0.0475638 -0.0459285 0.0035" xyaxes="0.694632 -0.719365 0 0.69775 0.673761 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.0632005 -0.0154063 0.00888279" xyaxes="0.236833 -0.97155 0 0.942358 0.229717 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.0598386 -0.0255146 0.00888279" xyaxes="0.392223 -0.91987 0 0.892231 0.380438 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.0520156 -0.0390645 0.00888279" xyaxes="0.600519 -0.79961 0 0.775585 0.582476 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.0449425 -0.0470301 0.00888279" xyaxes="0.722971 -0.690879 0 0.67012 0.701248 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.0623442 -0.0150068 0.0126484" xyaxes="0.234024 -0.972231 0 0.943018 0.226993 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.0592024 -0.0246389 0.0126484" xyaxes="0.384233 -0.923236 0 0.895496 0.372688 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.0509392 -0.0389513 0.0126484" xyaxes="0.607429 -0.794374 0 0.770505 0.589178 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.0441684 -0.0464883 0.0126484" xyaxes="0.724964 -0.688786 0 0.668091 0.703181 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0615828 -0.014302 0.016414" xyaxes="0.22622 -0.974076 0 0.944808 0.219423 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0589361 -0.0228807 0.016414" xyaxes="0.361912 -0.932212 0 0.904202 0.351037 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0492833 -0.0395998 0.016414" xyaxes="0.626364 -0.779531 0 0.756108 0.607544 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0431773 -0.0461813 0.016414" xyaxes="0.730465 -0.68295 0 0.66243 0.708517 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.0608134 -0.0135946 0.0201796" xyaxes="0.218162 -0.975913 0 0.94659 0.211607 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.0586315 -0.0211053 0.0201796" xyaxes="0.33869 -0.940898 0 0.912627 0.328514 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.0475934 -0.0402237 0.0201796" xyaxes="0.645496 -0.763763 0 0.740815 0.626101 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.04218 -0.0458686 0.0201796" xyaxes="0.736084 -0.67689 0 0.656552 0.713967 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0600356 -0.0128847 0.0239451" xyaxes="0.209839 -0.977736 0 0.948358 0.203534 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0582862 -0.0193131 0.0239451" xyaxes="0.314532 -0.949247 0 0.920725 0.305082 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0458688 -0.0408208 0.0239451" xyaxes="0.664806 -0.747016 0 0.724571 0.64483 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0411762 -0.04555 0.0239451" xyaxes="0.741825 -0.670594 0 0.650445 0.719535 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.0592488 -0.0121722 0.0277107" xyaxes="0.201239 -0.979542 0 0.95011 0.195192 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.0578979 -0.0175047 0.0277107" xyaxes="0.2894 -0.957208 0 0.928447 0.280704 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.0441085 -0.0413887 0.0277107" xyaxes="0.684267 -0.729232 0 0.70732 0.663707 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.0401658 -0.0452249 0.0277107" xyaxes="0.747689 -0.664049 0 0.644096 0.725223 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.0584527 -0.0114572 0.0314763" xyaxes="0.192347 -0.981327 0 0.951841 0.186568 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.057464 -0.0156807 0.0314763" xyaxes="0.263253 -0.964727 0 0.93574 0.255343 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.0423118 -0.0419249 0.0314763" xyaxes="0.703851 -0.710347 0 0.689004 0.682703 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.0391486 -0.044893 0.0314763" xyaxes="0.75368 -0.657241 0 0.637493 0.731035 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0576468 -0.0107397 0.0352419" xyaxes="0.18315 -0.983085 0 0.953546 0.177647 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0569816 -0.0138419 0.0352419" xyaxes="0.236054 -0.97174 0 0.942542 0.228961 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0404782 -0.0424265 0.0352419" xyaxes="0.723525 -0.690299 0 0.669557 0.701785 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0381243 -0.0445538 0.0352419" xyaxes="0.759801 -0.650155 0 0.63062 0.736972 -0.243292" material="petal"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.0588296 -0.0293493 0.007 -0.0574823 -0.0285716 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.0574823 -0.0285716 0.0131904 -0.0565261 -0.0138078 0.0371247"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.054832 -0.0362732 0.007 -0.0534848 -0.0354953 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.0534848 -0.0354953 0.0131904 -0.0402209 -0.0420491 0.0371247"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="0.0475638 -0.0459285 0.0035" xyaxes="0.694632 0.719365 0 -0.69775 0.673761 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="0.0572608 -0.0330596 0.0035" xyaxes="0.5 0.866025 0 -0.840004 0.484977 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="0.0635571 -0.0182272 0.0035" xyaxes="0.275672 0.961252 0 -0.932369 0.267389 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.0449425 -0.0470301 0.00888279" xyaxes="0.722971 0.690879 0 -0.67012 0.701248 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.0520156 -0.0390645 0.00888279" xyaxes="0.600519 0.79961 0 -0.775585 0.582476 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.0598386 -0.0255146 0.00888279" xyaxes="0.392223 0.91987 0 -0.892231 0.380438 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.0632005 -0.0154063 0.00888279" xyaxes="0.236833 0.97155 0 -0.942358 0.229717 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.0441684 -0.0464883 0.0126484" xyaxes="0.724964 0.688786 0 -0.668091 0.703181 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.0509392 -0.0389513 0.0126484" xyaxes="0.607429 0.794374 0 -0.770505 0.589178 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.0592024 -0.0246389 0.0126484" xyaxes="0.384233 0.923236 0 -0.895496 0.372688 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.0623442 -0.0150068 0.0126484" xyaxes="0.234024 0.972231 0 -0.943018 0.226993 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0431773 -0.0461813 0.016414" xyaxes="0.730465 0.68295 0 -0.66243 0.708517 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0492833 -0.0395998 0.016414" xyaxes="0.626364 0.779531 0 -0.756108 0.607544 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0589361 -0.0228807 0.016414" xyaxes="0.361912 0.932212 0 -0.904202 0.351037 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0615828 -0.014302 0.016414" xyaxes="0.22622 0.974076 0 -0.944808 0.219423 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.04218 -0.0458686 0.0201796" xyaxes="0.736084 0.67689 0 -0.656552 0.713967 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.0475934 -0.0402237 0.0201796" xyaxes="0.645496 0.763763 0 -0.740815 0.626101 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.0586315 -0.0211053 0.0201796" xyaxes="0.33869 0.940898 0 -0.912627 0.328514 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.0608134 -0.0135946 0.0201796" xyaxes="0.218162 0.975913 0 -0.94659 0.211607 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0411762 -0.04555 0.0239451" xyaxes="0.741825 0.670594 0 -0.650445 0.719535 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0458688 -0.0408208 0.0239451" xyaxes="0.664806 0.747016 0 -0.724571 0.64483 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0582862 -0.0193131 0.0239451" xyaxes="0.314532 0.949247 0 -0.920725 0.305082 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0600356 -0.0128847 0.0239451" xyaxes="0.209839 0.977736 0 -0.948358 0.203534 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.0401658 -0.0452249 0.0277107" xyaxes="0.747689 0.664049 0 -0.644096 0.725223 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.0441085 -0.0413887 0.0277107" xyaxes="0.684267 0.729232 0 -0.70732 0.663707 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.0578979 -0.0175047 0.0277107" xyaxes="0.2894 0.957208 0 -0.928447 0.280704 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.0592488 -0.0121722 0.0277107" xyaxes="0.201239 0.979542 0 -0.95011 0.195192 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.0391486 -0.044893 0.0314763" xyaxes="0.75368 0.657241 0 -0.637493 0.731035 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.0423118 -0.0419249 0.0314763" xyaxes="0.703851 0.710347 0 -0.689004 0.682703 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.057464 -0.0156807 0.0314763" xyaxes="0.263253 0.964727 0 -0.93574 0.255343 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.0584527 -0.0114572 0.0314763" xyaxes="0.192347 0.981327 0 -0.951841 0.186568 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0381243 -0.0445538 0.0352419" xyaxes="0.759801 0.650155 0 -0.63062 0.736972 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0404782 -0.0424265 0.0352419" xyaxes="0.723525 0.690299 0 -0.669557 0.701785 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0569816 -0.0138419 0.0352419" xyaxes="0.236054 0.97174 0 -0.942542 0.228961 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0576468 -0.0107397 0.0352419" xyaxes="0.18315 0.983085 0 -0.953546 0.177647 -0.243292" material="petal"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.054832 -0.0362732 0.007 0.0534848 -0.0354953 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.0534848 -0.0354953 0.0131904 0.0402209 -0.0420491 0.0371247"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.0588296 -0.0293493 0.007 0.0574823 -0.0285716 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.0574823 -0.0285716 0.0131904 0.0565261 -0.0138078 0.0371247"/>
+          <site name="tgt_ring" pos="0 0 0"/>
+      </body>
+    </body>
+
+    <!-- ================= SERVICER (active Dock X half) ================= -->
+    <body name="chaser" pos="0.0012135 -10.3092 -0.00099248" quat="0.999848 0.0064539 0.00161348 0.0161348">
+      <freejoint name="chaser_free"/>
+      <inertial pos="0 0 0" mass="148.4482" diaginertia="10 9 10"/>
+      <geom class="bus_col" type="box" size="0.3 0.3 0.3" material="mli_silver"/>
+      <geom class="visual" type="capsule" size="0.015" fromto="0 0 -0.3 0 0 -0.500" material="metal"/>
+      <geom class="visual" type="box" size="0.01 0.285 0.360" pos="0 0 -0.860" material="solar"/>
+      <geom class="visual" type="capsule" size="0.015" fromto="0 0 0.3 0 0 0.500" material="metal"/>
+      <geom class="visual" type="box" size="0.01 0.285 0.360" pos="0 0 0.860" material="solar"/>
+      <geom class="visual" type="cylinder" size="0.090 0.04" pos="-0.340 0 0.120" euler="0 90 0" material="white"/>
+      <geom class="visual" type="box" size="0.04 0.03 0.04" pos="0.195 0.330 0.195" material="metal"/>
+      <site name="chs_cm" pos="0 0 0"/>
+      <camera name="docking_cam" pos="0.098 0.360 0" xyaxes="-1 0 0 0 0 1" fovy="45"/>
+      <body name="chs_tank" pos="0 0 0">
+        <inertial pos="0 0 0" mass="18.020200149321795" diaginertia="0.648727 0.648727 0.648727"/>
+      </body>
+      <body name="chs_xfer" pos="0 -0.05 0">
+        <inertial pos="0 0 0" mass="15.0" diaginertia="0.0864 0.0864 0.0864"/>
+      </body>
+      <body name="scs_base" pos="0 0.36 0" euler="-90 0 0">
+        <geom name="a_structure" class="cad" type="mesh" mesh="cad_a_structure" euler="0 0 30.0" rgba="0.80 0.80 0.84 1" mass="0.60940"/>
+          <geom name="a_pedestal" class="cad" type="mesh" mesh="cad_a_pedestal" euler="0 0 30.0" rgba="0.55 0.55 0.60 1" mass="0.13850"/>
+          <geom name="a_pcb" class="cad" type="mesh" mesh="cad_a_pcb" euler="0 0 30.0" rgba="0.05 0.45 0.15 1" mass="0.04780"/>
+          <geom name="a_ics" class="cad" type="mesh" mesh="cad_a_ics" euler="0 0 30.0" rgba="0.10 0.10 0.10 1" mass="0.05200"/>
+          <geom name="a_standoffs" class="cad" type="mesh" mesh="cad_a_standoffs" euler="0 0 30.0" rgba="0.75 0.70 0.40 1" mass="0.00970"/>
+          <geom name="a_fluid_bay" class="cad" type="mesh" mesh="cad_a_fluid_bay" euler="0 0 30.0" rgba="0.30 0.60 0.85 1" mass="0.03500"/>
+          <geom name="a_harness" class="cad" type="mesh" mesh="cad_a_harness" euler="0 0 30.0" rgba="0.90 0.90 0.20 1" mass="0.01500"/>
+          <geom name="a_hooks" class="cad" type="mesh" mesh="cad_a_hooks" euler="0 0 30.0" rgba="0.10 0.35 0.80 1" mass="0.08750"/>
+          <geom name="a_sensors" class="cad" type="mesh" mesh="cad_a_sensors" euler="0 0 30.0" rgba="0.55 0.20 0.70 1" mass="0.02600"/>
+        <site name="leg_b0" pos="0.0751335 0.0244123 -0.0495" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="0.0751335 0.0244123 -0.0495" mass="0.03080"/><site name="leg_b1" pos="0.0587084 0.0528613 -0.0495" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="0.0587084 0.0528613 -0.0495" mass="0.03080"/><site name="leg_b2" pos="-0.0587084 0.0528613 -0.0495" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="-0.0587084 0.0528613 -0.0495" mass="0.03080"/><site name="leg_b3" pos="-0.0751335 0.0244123 -0.0495" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="-0.0751335 0.0244123 -0.0495" mass="0.03080"/><site name="leg_b4" pos="-0.016425 -0.0772737 -0.0495" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="-0.016425 -0.0772737 -0.0495" mass="0.03080"/><site name="leg_b5" pos="0.016425 -0.0772737 -0.0495" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="0.016425 -0.0772737 -0.0495" mass="0.03080"/>
+        <!-- hook gang-drive ring: one motor turns it, 6 push-rods close the hooks -->
+        <body name="hook_ring" pos="0 0 0">
+          <joint name="hook_drive" type="hinge" axis="0 0 1" range="-12.0 4" damping="0.02" armature="0.001"/>
+          <geom name="a_hook_drive" class="cad" type="mesh" mesh="cad_a_hook_drive" euler="0 0 30.0" rgba="0.20 0.25 0.60 1" mass="0.03000"/>
+        </body>
+        <!-- fuel probe (dry-break male half) on its linear drive -->
+        <body name="fuel_probe" pos="0 0 0">
+          <joint name="probe" type="slide" axis="0 0 1" range="0 0.01" damping="5" armature="0.01"/>
+          <geom name="a_fuel_ext" class="cad" type="mesh" mesh="cad_a_fuel_ext" euler="0 0 30.0" rgba="0.10 0.70 0.30 1" mass="0.06000"/>
+        </body>
+        <!-- Soft-Capture System: capture ring on the 6-leg Stewart platform -->
+        <body name="scs_ring" pos="0 0 0">
+          <joint name="scs_x"  type="slide" axis="1 0 0" range="-0.015 0.015" stiffness="28.1248" damping="20.6612"/>
+          <joint name="scs_y"  type="slide" axis="0 1 0" range="-0.015 0.015" stiffness="28.1248" damping="20.6612"/>
+          <joint name="scs_z"  type="slide" axis="0 0 1" range="-0.01 0.070" damping="149.8331"/>
+          <joint name="scs_rx" type="hinge" axis="1 0 0" range="-6.0 6.0" stiffness="0.4529" damping="1.0826"/>
+          <joint name="scs_ry" type="hinge" axis="0 1 0" range="-6.0 6.0" stiffness="0.4529" damping="1.0826"/>
+          <joint name="scs_rz" type="hinge" axis="0 0 1" range="-6.0 6.0" stiffness="0.4529" damping="1.0826"/>
+          <geom name="a_capture_ring" class="cad" type="mesh" mesh="cad_a_capture_ring" euler="0 0 30.0" rgba="0.95 0.55 0.10 1" mass="0.11390"/>
+          <geom name="a_latches" class="cad" type="mesh" mesh="cad_a_latches" euler="0 0 30.0" rgba="0.85 0.10 0.10 1" mass="0.06300"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.07500 0.00000 0 0.07356 0.01463 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.07356 0.01463 0 0.06929 0.02870 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.06929 0.02870 0 0.06236 0.04167 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.06236 0.04167 0 0.05303 0.05303 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.05303 0.05303 0 0.04167 0.06236 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.04167 0.06236 0 0.02870 0.06929 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.02870 0.06929 0 0.01463 0.07356 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.01463 0.07356 0 0.00000 0.07500 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.00000 0.07500 0 -0.01463 0.07356 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.01463 0.07356 0 -0.02870 0.06929 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.02870 0.06929 0 -0.04167 0.06236 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.04167 0.06236 0 -0.05303 0.05303 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.05303 0.05303 0 -0.06236 0.04167 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.06236 0.04167 0 -0.06929 0.02870 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.06929 0.02870 0 -0.07356 0.01463 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.07356 0.01463 0 -0.07500 0.00000 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.07500 0.00000 0 -0.07356 -0.01463 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.07356 -0.01463 0 -0.06929 -0.02870 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.06929 -0.02870 0 -0.06236 -0.04167 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.06236 -0.04167 0 -0.05303 -0.05303 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.05303 -0.05303 0 -0.04167 -0.06236 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.04167 -0.06236 0 -0.02870 -0.06929 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.02870 -0.06929 0 -0.01463 -0.07356 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.01463 -0.07356 0 -0.00000 -0.07500 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="-0.00000 -0.07500 0 0.01463 -0.07356 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.01463 -0.07356 0 0.02870 -0.06929 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.02870 -0.06929 0 0.04167 -0.06236 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.04167 -0.06236 0 0.05303 -0.05303 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.05303 -0.05303 0 0.06236 -0.04167 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.06236 -0.04167 0 0.06929 -0.02870 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.06929 -0.02870 0 0.07356 -0.01463 0"/>
+          <geom class="dock_col" type="capsule" size="0.005" material="ring" fromto="0.07356 -0.01463 0 0.07500 -0.00000 0"/>
+          <geom class="dock_col" type="capsule" size="0.002" material="latch" fromto="0.00000 0.07100 0 0.00000 0.05739 0"/>
+          <geom class="dock_col" type="capsule" size="0.002" material="latch" fromto="-0.06149 -0.03550 0 -0.04970 -0.02870 0"/>
+          <geom class="dock_col" type="capsule" size="0.002" material="latch" fromto="0.06149 -0.03550 0 0.04970 -0.02870 0"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="0.0635571 0.0182272 0.0035" xyaxes="-0.275672 0.961252 0 -0.932369 -0.267389 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="0.0572608 0.0330596 0.0035" xyaxes="-0.5 0.866025 0 -0.840004 -0.484977 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="0.0475638 0.0459285 0.0035" xyaxes="-0.694632 0.719365 0 -0.69775 -0.673761 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.0632005 0.0154063 0.00888279" xyaxes="-0.236833 0.97155 0 -0.942358 -0.229717 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.0598386 0.0255146 0.00888279" xyaxes="-0.392223 0.91987 0 -0.892231 -0.380438 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.0520156 0.0390645 0.00888279" xyaxes="-0.600519 0.79961 0 -0.775585 -0.582476 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.0449425 0.0470301 0.00888279" xyaxes="-0.722971 0.690879 0 -0.67012 -0.701248 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.0623442 0.0150068 0.0126484" xyaxes="-0.234024 0.972231 0 -0.943018 -0.226993 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.0592024 0.0246389 0.0126484" xyaxes="-0.384233 0.923236 0 -0.895496 -0.372688 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.0509392 0.0389513 0.0126484" xyaxes="-0.607429 0.794374 0 -0.770505 -0.589178 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.0441684 0.0464883 0.0126484" xyaxes="-0.724964 0.688786 0 -0.668091 -0.703181 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0615828 0.014302 0.016414" xyaxes="-0.22622 0.974076 0 -0.944808 -0.219423 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0589361 0.0228807 0.016414" xyaxes="-0.361912 0.932212 0 -0.904202 -0.351037 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0492833 0.0395998 0.016414" xyaxes="-0.626364 0.779531 0 -0.756108 -0.607544 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0431773 0.0461813 0.016414" xyaxes="-0.730465 0.68295 0 -0.66243 -0.708517 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.0608134 0.0135946 0.0201796" xyaxes="-0.218162 0.975913 0 -0.94659 -0.211607 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.0586315 0.0211053 0.0201796" xyaxes="-0.33869 0.940898 0 -0.912627 -0.328514 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.0475934 0.0402237 0.0201796" xyaxes="-0.645496 0.763763 0 -0.740815 -0.626101 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.04218 0.0458686 0.0201796" xyaxes="-0.736084 0.67689 0 -0.656552 -0.713967 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0600356 0.0128847 0.0239451" xyaxes="-0.209839 0.977736 0 -0.948358 -0.203534 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0582862 0.0193131 0.0239451" xyaxes="-0.314532 0.949247 0 -0.920725 -0.305082 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0458688 0.0408208 0.0239451" xyaxes="-0.664806 0.747016 0 -0.724571 -0.64483 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0411762 0.04555 0.0239451" xyaxes="-0.741825 0.670594 0 -0.650445 -0.719535 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.0592488 0.0121722 0.0277107" xyaxes="-0.201239 0.979542 0 -0.95011 -0.195192 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.0578979 0.0175047 0.0277107" xyaxes="-0.2894 0.957208 0 -0.928447 -0.280704 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.0441085 0.0413887 0.0277107" xyaxes="-0.684267 0.729232 0 -0.70732 -0.663707 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.0401658 0.0452249 0.0277107" xyaxes="-0.747689 0.664049 0 -0.644096 -0.725223 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.0584527 0.0114572 0.0314763" xyaxes="-0.192347 0.981327 0 -0.951841 -0.186568 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.057464 0.0156807 0.0314763" xyaxes="-0.263253 0.964727 0 -0.93574 -0.255343 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.0423118 0.0419249 0.0314763" xyaxes="-0.703851 0.710347 0 -0.689004 -0.682703 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.0391486 0.044893 0.0314763" xyaxes="-0.75368 0.657241 0 -0.637493 -0.731035 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0576468 0.0107397 0.0352419" xyaxes="-0.18315 0.983085 0 -0.953546 -0.177647 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0569816 0.0138419 0.0352419" xyaxes="-0.236054 0.97174 0 -0.942542 -0.228961 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0404782 0.0424265 0.0352419" xyaxes="-0.723525 0.690299 0 -0.669557 -0.701785 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0381243 0.0445538 0.0352419" xyaxes="-0.759801 0.650155 0 -0.63062 -0.736972 -0.243292" material="petal"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.0588296 0.0293493 0.007 0.0574823 0.0285716 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.0574823 0.0285716 0.0131904 0.0565261 0.0138078 0.0371247"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.054832 0.0362732 0.007 0.0534848 0.0354953 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.0534848 0.0354953 0.0131904 0.0402209 0.0420491 0.0371247"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="-0.0475638 0.0459285 0.0035" xyaxes="-0.694632 -0.719365 0 0.69775 -0.673761 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="-0.0572608 0.0330596 0.0035" xyaxes="-0.5 -0.866025 0 0.840004 -0.484977 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="-0.0635571 0.0182272 0.0035" xyaxes="-0.275672 -0.961252 0 0.932369 -0.267389 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.0449425 0.0470301 0.00888279" xyaxes="-0.722971 -0.690879 0 0.67012 -0.701248 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.0520156 0.0390645 0.00888279" xyaxes="-0.600519 -0.79961 0 0.775585 -0.582476 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.0598386 0.0255146 0.00888279" xyaxes="-0.392223 -0.91987 0 0.892231 -0.380438 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.0632005 0.0154063 0.00888279" xyaxes="-0.236833 -0.97155 0 0.942358 -0.229717 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.0441684 0.0464883 0.0126484" xyaxes="-0.724964 -0.688786 0 0.668091 -0.703181 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.0509392 0.0389513 0.0126484" xyaxes="-0.607429 -0.794374 0 0.770505 -0.589178 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.0592024 0.0246389 0.0126484" xyaxes="-0.384233 -0.923236 0 0.895496 -0.372688 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.0623442 0.0150068 0.0126484" xyaxes="-0.234024 -0.972231 0 0.943018 -0.226993 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0431773 0.0461813 0.016414" xyaxes="-0.730465 -0.68295 0 0.66243 -0.708517 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0492833 0.0395998 0.016414" xyaxes="-0.626364 -0.779531 0 0.756108 -0.607544 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0589361 0.0228807 0.016414" xyaxes="-0.361912 -0.932212 0 0.904202 -0.351037 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0615828 0.014302 0.016414" xyaxes="-0.22622 -0.974076 0 0.944808 -0.219423 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.04218 0.0458686 0.0201796" xyaxes="-0.736084 -0.67689 0 0.656552 -0.713967 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.0475934 0.0402237 0.0201796" xyaxes="-0.645496 -0.763763 0 0.740815 -0.626101 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.0586315 0.0211053 0.0201796" xyaxes="-0.33869 -0.940898 0 0.912627 -0.328514 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.0608134 0.0135946 0.0201796" xyaxes="-0.218162 -0.975913 0 0.94659 -0.211607 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0411762 0.04555 0.0239451" xyaxes="-0.741825 -0.670594 0 0.650445 -0.719535 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0458688 0.0408208 0.0239451" xyaxes="-0.664806 -0.747016 0 0.724571 -0.64483 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0582862 0.0193131 0.0239451" xyaxes="-0.314532 -0.949247 0 0.920725 -0.305082 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0600356 0.0128847 0.0239451" xyaxes="-0.209839 -0.977736 0 0.948358 -0.203534 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.0401658 0.0452249 0.0277107" xyaxes="-0.747689 -0.664049 0 0.644096 -0.725223 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.0441085 0.0413887 0.0277107" xyaxes="-0.684267 -0.729232 0 0.70732 -0.663707 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.0578979 0.0175047 0.0277107" xyaxes="-0.2894 -0.957208 0 0.928447 -0.280704 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.0592488 0.0121722 0.0277107" xyaxes="-0.201239 -0.979542 0 0.95011 -0.195192 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.0391486 0.044893 0.0314763" xyaxes="-0.75368 -0.657241 0 0.637493 -0.731035 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.0423118 0.0419249 0.0314763" xyaxes="-0.703851 -0.710347 0 0.689004 -0.682703 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.057464 0.0156807 0.0314763" xyaxes="-0.263253 -0.964727 0 0.93574 -0.255343 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.0584527 0.0114572 0.0314763" xyaxes="-0.192347 -0.981327 0 0.951841 -0.186568 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0381243 0.0445538 0.0352419" xyaxes="-0.759801 -0.650155 0 0.63062 -0.736972 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0404782 0.0424265 0.0352419" xyaxes="-0.723525 -0.690299 0 0.669557 -0.701785 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0569816 0.0138419 0.0352419" xyaxes="-0.236054 -0.97174 0 0.942542 -0.228961 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0576468 0.0107397 0.0352419" xyaxes="-0.18315 -0.983085 0 0.953546 -0.177647 -0.243292" material="petal"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.054832 0.0362732 0.007 -0.0534848 0.0354953 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.0534848 0.0354953 0.0131904 -0.0402209 0.0420491 0.0371247"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.0588296 0.0293493 0.007 -0.0574823 0.0285716 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.0574823 0.0285716 0.0131904 -0.0565261 0.0138078 0.0371247"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="-0.0159933 -0.0641557 0.0035" xyaxes="0.970304 -0.241887 0 0.234619 0.94115 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="-1.21459e-17 -0.0661191 0.0035" xyaxes="1 -1.83697e-16 0 1.78178e-16 0.969953 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0084 0.0015 0.0036" pos="0.0159933 -0.0641557 0.0035" xyaxes="0.970304 0.241887 0 -0.234619 0.94115 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.018258 -0.0624364 0.00888279" xyaxes="0.959804 -0.280672 0 0.272238 0.930965 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="-0.00782304 -0.0645791 0.00888279" xyaxes="0.992742 -0.12026 0 0.116646 0.962914 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.00782304 -0.0645791 0.00888279" xyaxes="0.992742 0.12026 0 -0.116646 0.962914 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0054 0.0015 0.0019" pos="0.018258 -0.0624364 0.00888279" xyaxes="0.959804 0.280672 0 -0.272238 0.930965 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.0181758 -0.0614951 0.0126484" xyaxes="0.958989 -0.283444 0 0.274928 0.930174 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="-0.00826327 -0.0635903 0.0126484" xyaxes="0.991663 -0.128862 0 0.12499 0.961866 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.00826327 -0.0635903 0.0126484" xyaxes="0.991663 0.128862 0 -0.12499 0.961866 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0051 0.0015 0.0019" pos="0.0181758 -0.0614951 0.0126484" xyaxes="0.958989 0.283444 0 -0.274928 0.930174 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0184055 -0.0604833 0.016414" xyaxes="0.956685 -0.291126 0 0.282379 0.927939 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="-0.0096528 -0.0624805 0.016414" xyaxes="0.988275 -0.152682 0 0.148094 0.958581 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0096528 -0.0624805 0.016414" xyaxes="0.988275 0.152682 0 -0.148094 0.958581 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0045 0.0015 0.0019" pos="0.0184055 -0.0604833 0.016414" xyaxes="0.956685 0.291126 0 -0.282379 0.927939 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.0186334 -0.0594633 0.0201796" xyaxes="0.954246 -0.299023 0 0.290038 0.925574 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="-0.011038 -0.061329 0.0201796" xyaxes="0.984187 -0.177135 0 0.171812 0.954615 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.011038 -0.061329 0.0201796" xyaxes="0.984187 0.177135 0 -0.171812 0.954615 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0039 0.0015 0.0019" pos="0.0186334 -0.0594633 0.0201796" xyaxes="0.954246 0.299023 0 -0.290038 0.925574 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0188593 -0.0584347 0.0239451" xyaxes="0.951664 -0.307142 0 0.297913 0.923069 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="-0.0124175 -0.0601339 0.0239451" xyaxes="0.979338 -0.20223 0 0.196154 0.949912 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0124175 -0.0601339 0.0239451" xyaxes="0.979338 0.20223 0 -0.196154 0.949912 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0034 0.0015 0.0019" pos="0.0188593 -0.0584347 0.0239451" xyaxes="0.951664 0.307142 0 -0.297913 0.923069 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.019083 -0.0573971 0.0277107" xyaxes="0.948928 -0.315493 0 0.306014 0.920416 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="-0.0137895 -0.0588934 0.0277107" xyaxes="0.973667 -0.227977 0 0.221127 0.944411 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.0137895 -0.0588934 0.0277107" xyaxes="0.973667 0.227977 0 -0.221127 0.944411 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0028 0.0015 0.0019" pos="0.019083 -0.0573971 0.0277107" xyaxes="0.948928 0.315493 0 -0.306014 0.920416 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.0193042 -0.0563501 0.0314763" xyaxes="0.946028 -0.324086 0 0.314348 0.917603 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="-0.0151521 -0.0576056 0.0314763" xyaxes="0.967105 -0.254379 0 0.246736 0.938046 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.0151521 -0.0576056 0.0314763" xyaxes="0.967105 0.254379 0 -0.246736 0.938046 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0022 0.0015 0.0019" pos="0.0193042 -0.0563501 0.0314763" xyaxes="0.946028 0.324086 0 -0.314348 0.917603 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0195225 -0.0552935 0.0352419" xyaxes="0.942952 -0.332929 0 0.322926 0.914619 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="-0.0165033 -0.0562684 0.0352419" xyaxes="0.959578 -0.281441 0 0.272985 0.930746 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0165033 -0.0562684 0.0352419" xyaxes="0.959578 0.281441 0 -0.272985 0.930746 -0.243292" material="petal"/>
+          <geom class="dock_col" type="box" size="0.0016 0.0015 0.0019" pos="0.0195225 -0.0552935 0.0352419" xyaxes="0.942952 0.332929 0 -0.322926 0.914619 -0.243292" material="petal"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.00399753 -0.0656226 0.007 -0.00399741 -0.0640669 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="-0.00399741 -0.0640669 0.0131904 -0.0163052 -0.0558569 0.0371247"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.00399753 -0.0656226 0.007 0.00399741 -0.0640669 0.0131904"/>
+          <geom class="dock_col" type="capsule" size="0.00150" material="petal" fromto="0.00399741 -0.0640669 0.0131904 0.0163052 -0.0558569 0.0371247"/>
+          <site name="chs_ring" pos="0 0 0"/>
+          <site name="leg_r0" pos="0.0713292 -0.0231763 -0.0125" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="0.0713292 -0.0231763 -0.0125" mass="0.01320"/><site name="leg_r1" pos="0.0155934 0.0733611 -0.0125" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="0.0155934 0.0733611 -0.0125" mass="0.01320"/><site name="leg_r2" pos="-0.0155934 0.0733611 -0.0125" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="-0.0155934 0.0733611 -0.0125" mass="0.01320"/><site name="leg_r3" pos="-0.0713292 -0.0231763 -0.0125" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="-0.0713292 -0.0231763 -0.0125" mass="0.01320"/><site name="leg_r4" pos="-0.0557359 -0.0501848 -0.0125" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="-0.0557359 -0.0501848 -0.0125" mass="0.01320"/><site name="leg_r5" pos="0.0557359 -0.0501848 -0.0125" size="0.0045" rgba="0.2 0.2 0.25 1" group="1"/><geom class="lump" pos="0.0557359 -0.0501848 -0.0125" mass="0.01320"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <tendon><spatial name="leg0" width="0.0045" rgba="0.25 0.25 0.3 1"><site site="leg_b0"/><site site="leg_r0"/></spatial><spatial name="leg1" width="0.0045" rgba="0.25 0.25 0.3 1"><site site="leg_b1"/><site site="leg_r1"/></spatial><spatial name="leg2" width="0.0045" rgba="0.25 0.25 0.3 1"><site site="leg_b2"/><site site="leg_r2"/></spatial><spatial name="leg3" width="0.0045" rgba="0.25 0.25 0.3 1"><site site="leg_b3"/><site site="leg_r3"/></spatial><spatial name="leg4" width="0.0045" rgba="0.25 0.25 0.3 1"><site site="leg_b4"/><site site="leg_r4"/></spatial><spatial name="leg5" width="0.0045" rgba="0.25 0.25 0.3 1"><site site="leg_b5"/><site site="leg_r5"/></spatial></tendon>
+
+  <equality>
+    <weld name="soft_capture" body1="scs_ring" body2="tgt_port" active="false" solref="0.03 1"/>
+    <weld name="hard_capture" body1="chaser" body2="target" active="false" solref="0.03 1"/>
+  </equality>
+
+  <actuator>
+    <general name="Fx" site="chs_cm" gear="1 0 0 0 0 0" ctrlrange="-2.0 2.0"/>
+    <general name="Fy" site="chs_cm" gear="0 1 0 0 0 0" ctrlrange="-2.0 2.0"/>
+    <general name="Fz" site="chs_cm" gear="0 0 1 0 0 0" ctrlrange="-2.0 2.0"/>
+    <general name="Tx" site="chs_cm" gear="0 0 0 1 0 0" ctrlrange="-0.05 0.05"/>
+    <general name="Ty" site="chs_cm" gear="0 0 0 0 1 0" ctrlrange="-0.05 0.05"/>
+    <general name="Tz" site="chs_cm" gear="0 0 0 0 0 1" ctrlrange="-0.05 0.05"/>
+    <position name="scs_drive" joint="scs_z" kp="202.4257" ctrlrange="-0.01 0.070"/>
+    <general name="tgt_Tx" site="tgt_cm" gear="0 0 0 1 0 0" ctrlrange="-0.02 0.02"/>
+    <general name="tgt_Ty" site="tgt_cm" gear="0 0 0 0 1 0" ctrlrange="-0.02 0.02"/>
+    <general name="tgt_Tz" site="tgt_cm" gear="0 0 0 0 0 1" ctrlrange="-0.02 0.02"/>
+    <position name="hook_motor" joint="hook_drive" kp="0.5" ctrlrange="-12.0 4"/>
+    <position name="probe_drive" joint="probe" kp="400" ctrlrange="0 0.01"/>
+  </actuator>
+</mujoco>

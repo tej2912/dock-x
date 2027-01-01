@@ -1,0 +1,114 @@
+********************************************************
+*** Targeter Text File
+*** 
+*** Using Differential Correction
+***
+*** 3 variables
+*** 3 goals
+***
+*** Variables:
+***    Brake.Element1
+***    Brake.Element2
+***    Brake.Element3
+***    
+*** Goals:
+***    Servicer.ClientLVLH.VX
+***    Servicer.ClientLVLH.VY
+***    Servicer.ClientLVLH.VZ
+***    
+*** SolverMode:  Solve
+***    
+********************************************************
+
+Iteration 1
+Running Nominal Pass
+Variables:
+   Brake.Element1 = 0
+   Brake.Element2 = 0
+   Brake.Element3 = 0
+   
+Goals and achieved values:
+   Servicer.ClientLVLH.VX  Desired: 0 Achieved: 3.539408972171355e-05
+   Tolerance: 1e-10
+   Servicer.ClientLVLH.VY  Desired: 0 Achieved: 3.270984515951542e-05
+   Tolerance: 1e-10
+   Servicer.ClientLVLH.VZ  Desired: 0 Achieved: -8.041602521514479e-09
+   Tolerance: 1e-10
+   
+********************************************************
+
+
+Jacobian (Sensitivity matrix):
+   -8.461364475829264e-05   0.9999996155169972   4.10082531083697e-07
+   -1.021182921209784e-07   7.211299699744211e-07   0.9999997208116629
+   0.9999998361521394   8.912738169025713e-05   -9.346923869656479e-07
+
+
+Inverse Jacobian:
+   -8.912743056349727e-05   9.347293436320685e-07   1.000000156306585
+   1.000000376942047   -4.100037123569805e-07   8.461369047463635e-05
+   -7.211395446733685e-07   1.000000279188806   1.020573191078818e-07
+
+
+New scaled variable estimates:
+   Brake.Element1 = -3.270670291075649e-05
+   Brake.Element2 = 8.021932030331878e-09
+   Brake.Element3 = -3.539686295393593e-05
+   
+Iteration 2
+Running Nominal Pass
+Variables:
+   Brake.Element1 = -3.270670291075649e-05
+   Brake.Element2 = 8.021932030331878e-09
+   Brake.Element3 = -3.539686295393593e-05
+   
+Goals and achieved values:
+   Servicer.ClientLVLH.VX  Desired: 0 Achieved: 3.131671997937189e-11
+   Tolerance: 1e-10
+   Servicer.ClientLVLH.VY  Desired: 0 Achieved: 1.072836151073421e-10
+   Tolerance: 1e-10
+   Servicer.ClientLVLH.VZ  Desired: 0 Achieved: -1.963389789617888e-11
+   Tolerance: 1e-10
+   
+********************************************************
+
+
+Jacobian (Sensitivity matrix):
+   -8.461371252092842e-05   0.9999996155508786   4.100761783365926e-07
+   1.234872393143099e-06   -1.091190194300352e-06   0.9999958933408248
+   1.000001173075062   8.731506999631183e-05   -4.76217381297655e-06
+
+
+Inverse Jacobian:
+   -8.731499529538196e-05   4.762223554013275e-06   0.9999988195323961
+   1.000000377060773   -4.09675070468475e-07   8.461364567317905e-05
+   1.091302910231677e-06   1.000004106669712   -1.234783676671497e-06
+
+
+New scaled variable estimates:
+   Brake.Element1 = -3.27068101916562e-05
+   Brake.Element2 = 8.041565903672191e-09
+   Brake.Element3 = -3.539689427972084e-05
+   
+Iteration 3
+Running Nominal Pass
+Variables:
+   Brake.Element1 = -3.27068101916562e-05
+   Brake.Element2 = 8.041565903672191e-09
+   Brake.Element3 = -3.539689427972084e-05
+   
+Goals and achieved values:
+   Servicer.ClientLVLH.VX  Desired: 0 Achieved: 2.591802233985543e-16
+   Tolerance: 1e-10
+   Servicer.ClientLVLH.VY  Desired: 0 Achieved: -2.142146323606126e-16
+   Tolerance: 1e-10
+   Servicer.ClientLVLH.VZ  Desired: 0 Achieved: -3.321989103748481e-16
+   Tolerance: 1e-10
+   
+********************************************************
+
+
+********************************************************
+*** Targeting Completed in 3 iterations
+********************************************************
+
